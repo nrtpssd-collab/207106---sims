@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 03 · Potential Energy & Potential</title>
+<style>:root{--navy:#1a3a8f;--pos:#d32f2f;--neg:#1565c0;--net:#2e7d32;--accent:#ef6c00;--ink:#1f2430;--muted:#5f6675;--line:#d9dde6;--bg:#f6f8fc}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:3px solid var(--navy);flex-wrap:wrap}
+header h1{font-size:22px;margin:0;color:var(--navy);font-weight:700}
+header .crumb{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;padding:7px 14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;background:#fff}
+#stage canvas.main{display:block;width:100%;height:100%;touch-action:none}
+aside{width:360px;flex:none;padding:14px 16px 24px;border-left:1px solid var(--line);overflow:auto;background:var(--bg);font-size:15px;line-height:1.4}
+.panel{display:none}.panel.on{display:block}
+aside h2{font-size:17px;margin:4px 0 8px;color:var(--navy)}
+aside h3{font-size:14px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.row{margin:8px 0}
+.row label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.row label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btns button,.btn{font:inherit;font-size:14px;padding:6px 11px;border:1px solid #b9c0cf;background:#fff;border-radius:7px;cursor:pointer}
+.btns button:hover{border-color:var(--navy)}
+.btns button.on{background:#e3e9f8;border-color:var(--navy);color:var(--navy);font-weight:600}
+.chk{display:flex;align-items:center;gap:7px;font-size:14px;margin:5px 0;cursor:pointer}
+.readout{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14.5px;font-variant-numeric:tabular-nums}
+.readout div{display:flex;justify-content:space-between;gap:10px}
+.readout b{font-weight:600}
+.note{font-size:13.5px;color:var(--muted);margin:8px 0}
+.try{font-size:13.5px;background:#fff8e6;border-left:4px solid #f0b429;padding:7px 10px;margin:12px 0;border-radius:4px}
+.try b{color:#8a5a00}
+table.comp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.comp th,table.comp td{padding:3px 4px;text-align:right;border-bottom:1px solid var(--line)}
+table.comp th{color:var(--muted);font-weight:600}
+table.comp tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+canvas.plot{width:100%;height:210px;background:#fff;border:1px solid var(--line);border-radius:8px;display:block}
+.hint{position:absolute;left:44px;top:10px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.85);padding:3px 8px;border-radius:6px;pointer-events:none}
+.badge{position:absolute;right:12px;top:10px;font-size:15px;background:rgba(255,255,255,.92);border:1px solid var(--line);padding:6px 10px;border-radius:8px;pointer-events:none;font-variant-numeric:tabular-nums}
+.badge:empty{display:none}
+</style></head>
+<body>
+<header>
+  <div><h1>Potential Energy &amp; Potential</h1><div class="crumb">207106 · Lecture 03 · Electric Potential · Live simulation 9</div></div>
+  <nav class="tabs"><button data-tab="assemble">① Assembling charges</button><button data-tab="superpose">② V is a scalar</button><button data-tab="energy">③ Energy conservation</button><button data-tab="slope">④ From V to E</button></nav>
+</header>
+<main>
+  <div id="stage"><canvas class="main" id="cv"></canvas><div class="hint" id="hint"></div><div class="badge" id="badge"></div></div>
+  <aside>
+    <div class="panel" data-tab="assemble">
+      <h2>Work to assemble three charges</h2>
+      <div class="note">Slide example: q₁ at x = 0, q₂ at x = a, q₃ at x = 2a. Each is brought slowly from infinity by an external agent.</div>
+      <div class="row"><label>q₁ <b><span id="a_q1_v"></span> µC</b></label><input type="range" id="a_q1" min="-5" max="5" step="0.5" value="2"></div>
+      <div class="row"><label>q₂ <b><span id="a_q2_v"></span> µC</b></label><input type="range" id="a_q2" min="-5" max="5" step="0.5" value="-2"></div>
+      <div class="row"><label>q₃ <b><span id="a_q3_v"></span> µC</b></label><input type="range" id="a_q3" min="-5" max="5" step="0.5" value="3"></div>
+      <div class="row"><label>spacing a <b><span id="a_a_v"></span> cm</b></label><input type="range" id="a_a" min="5" max="50" step="1" value="20"></div>
+      <div class="btns steps"><button id="a_1">1 · bring in q₁</button><button id="a_2">2 · bring in q₂</button><button id="a_3">3 · bring in q₃</button><button id="a_r">↺ reset</button></div>
+      <div class="readout" id="a_read"></div>
+      <div class="try"><b>Notice:</b> the first charge costs nothing (no field yet). Each later charge costs k q q′/r for every charge already in place. The total is U<sub>system</sub> = Σ<sub>i&lt;j</sub> k q<sub>i</sub>q<sub>j</sub>/r<sub>ij</sub>, whatever the order: try bringing them in a different order by changing which charge you call q₁.</div>
+    </div>
+    <div class="panel" data-tab="superpose">
+      <h2>V adds as numbers, E adds as arrows</h2>
+      <div class="btns" id="u_m"><button data-m="pts" class="on">point charges</button><button data-m="ring">ring from pieces</button><button data-m="disk">disk from rings</button></div>
+      <div id="u_pts">
+        <div class="btns"><button data-pre="one">one charge</button><button data-pre="dip">dipole</button><button data-pre="three" class="on">three charges</button></div>
+        <div class="btns"><button id="u_addp">+ add positive</button><button id="u_addn">+ add negative</button><button id="u_del">✕ remove selected</button></div>
+        <div class="row"><label>selected charge <b><span id="u_q_v"></span> nC</b></label><input type="range" id="u_q" min="-5" max="5" step="0.5" value="2"></div>
+      </div>
+      <div id="u_rd" style="display:none">
+        <div class="row"><label>point P on the axis, x <b><span id="u_x_v"></span> m</b></label><input type="range" id="u_x" min="0" max="0.4" step="0.005" value="0.1"></div>
+        <div class="row" id="u_Nrow"><label>number of pieces N <b><span id="u_N_v"></span></b></label><input type="range" id="u_N" min="1" max="48" step="1" value="1"></div>
+        <div class="row" id="u_Mrow"><label>number of rings M <b><span id="u_M_v"></span></b></label><input type="range" id="u_M" min="1" max="30" step="1" value="1"></div>
+        <div class="note" id="u_par"></div>
+      </div>
+      <div class="readout" id="u_read"></div>
+      <canvas class="plot" id="u_plot" style="margin-top:8px;display:none"></canvas>
+      <div class="try" id="u_try"></div>
+    </div>
+    <div class="panel" data-tab="energy">
+      <h2>K<sub>A</sub> + qV<sub>A</sub> = K<sub>B</sub> + qV<sub>B</sub></h2>
+      <div class="btns" id="e_p"><button data-p="p" class="on">proton</button><button data-p="e">electron</button><button data-p="a">alpha particle</button></div>
+      <div class="row"><label>potential at A, V_A <b><span id="e_VA_v"></span> V</b></label><input type="range" id="e_VA" min="-300" max="300" step="10" value="200"></div>
+      <div class="row"><label>potential at B, V_B <b><span id="e_VB_v"></span> V</b></label><input type="range" id="e_VB" min="-300" max="300" step="10" value="50"></div>
+      <div class="btns"><button id="e_go">▶ release at A (from rest)</button><button id="e_r">↺ reset</button></div>
+      <div class="readout" id="e_read"></div>
+      <div class="try"><b>Try:</b> the slide example (V<sub>A</sub> = 200 V, V<sub>B</sub> = 50 V) with a proton, then with an electron. Positive charges fall to lower V; negative charges climb to higher V. The energy gained in eV is just |q|/e × |ΔV|.</div>
+    </div>
+    <div class="panel" data-tab="slope">
+      <h2>E = −dV/dr: the field is the downhill slope</h2>
+      <div class="btns" id="s_k"><button data-k="cond" class="on">conducting sphere</button><button data-k="ins">uniform insulating sphere</button><button data-k="ring">ring (on axis)</button><button data-k="disk">disk (on axis)</button><button data-k="plates">parallel plates</button></div>
+      <div class="row"><label>probe position <b><span id="s_r_v"></span></b></label><input type="range" id="s_r" min="0.02" max="3" step="0.01" value="1.6"></div>
+      <div class="readout" id="s_read"></div>
+      <div class="try"><b>Look:</b> the red tangent line on the V graph has slope dV/dr; the field below is exactly minus that slope. Where V is flat (inside the conductor, at the center of the ring), E = 0, even though V itself is not zero.</div>
+    </div>
+  </aside>
+</main>
+<script>const K=8.99e9;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function fmt(v,d=3){if(!isFinite(v))return '∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e4||a<1e-2)return v.toExponential(d-1).replace('e','×10^').replace(/\^\+?(-?\d+)/,(m,e)=>sup(e));return v.toPrecision(d).replace(/\.?0+$/,m=>m.includes('.')?'':m);}
+function sup(e){const m={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};return [...String(e)].map(c=>m[c]||c).join('');}
+function f2(v,d=2){return (Math.abs(v)<5e-13?0:v).toFixed(d);}
+class View{
+  constructor(cv){this.cv=cv;this.ctx=cv.getContext('2d');this.b=[-1,1,-1,1];}
+  resize(){const r=this.cv.getBoundingClientRect(),d=window.devicePixelRatio||1;this.cv.width=Math.max(1,r.width*d);this.cv.height=Math.max(1,r.height*d);this.ctx.setTransform(d,0,0,d,0,0);this.W=r.width;this.H=r.height;this.fit(...this.b);}
+  fit(x0,x1,y0,y1){this.b=[x0,x1,y0,y1];this.s=Math.min(this.W/(x1-x0),this.H/(y1-y0));this.cx=(x0+x1)/2;this.cy=(y0+y1)/2;}
+  X(x){return this.W/2+(x-this.cx)*this.s} Y(y){return this.H/2-(y-this.cy)*this.s}
+  ix(p){return (p-this.W/2)/this.s+this.cx} iy(p){return -(p-this.H/2)/this.s+this.cy}
+  clear(){this.ctx.clearRect(0,0,this.W,this.H);}
+  grid(unit='m'){const c=this.ctx,st=niceStep(80/this.s);const xa=this.ix(0),xb=this.ix(this.W),ya=this.iy(this.H),yb=this.iy(0);
+    c.lineWidth=1;c.font='12px Segoe UI,Arial';c.fillStyle='#9aa1ae';
+    for(let x=Math.ceil(xa/st)*st;x<=xb;x+=st){const p=this.X(x);c.strokeStyle=Math.abs(x)<st/2?'#b8bfcc':'#eef0f5';c.beginPath();c.moveTo(p,0);c.lineTo(p,this.H);c.stroke();c.fillText(+x.toFixed(3)+'',p+3,this.H-6);}
+    for(let y=Math.ceil(ya/st)*st;y<=yb;y+=st){const p=this.Y(y);c.strokeStyle=Math.abs(y)<st/2?'#b8bfcc':'#eef0f5';c.beginPath();c.moveTo(0,p);c.lineTo(this.W,p);c.stroke();c.fillText(+y.toFixed(3)+'',4,p-3);}
+    c.fillText(unit,this.W-22,this.H-6);}
+}
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function arrow(c,x0,y0,x1,y1,color,w=3,head=12,dash=null){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<1)return;const ux=dx/L,uy=dy/L,h=Math.min(head,L*0.6);
+  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.lineCap='round';if(dash)c.setLineDash(dash);
+  c.beginPath();c.moveTo(x0,y0);c.lineTo(x1-ux*h*0.8,y1-uy*h*0.8);c.stroke();c.setLineDash([]);
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-ux*h-uy*h*0.45,y1-uy*h+ux*h*0.45);c.lineTo(x1-ux*h+uy*h*0.45,y1-uy*h-ux*h*0.45);c.closePath();c.fill();c.restore();}
+function label(c,t,x,y,color='#1f2430',size=15,align='left',bold=false){c.save();c.font=(bold?'600 ':'')+size+'px Segoe UI,Arial';c.textAlign=align;c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y);c.restore();}
+function drawCharge(c,x,y,q,r=16,txt=null,sel=false){const col=q>0?'#d32f2f':q<0?'#1565c0':'#888';const g=c.createRadialGradient(x-r*.35,y-r*.35,r*.15,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.35,q>0?'#ef7a7a':q<0?'#6aa3e6':'#bbb');g.addColorStop(1,col);
+  c.save();c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();if(sel){c.strokeStyle='#ef6c00';c.lineWidth=3;c.beginPath();c.arc(x,y,r+4,0,7);c.stroke();}
+  c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.moveTo(x-r*.45,y);c.lineTo(x+r*.45,y);if(q>0){c.moveTo(x,y-r*.45);c.lineTo(x,y+r*.45);}c.stroke();c.restore();if(txt)label(c,txt,x,y-r-7,col,14,'center',true);}
+// simple plotter
+function plot(cv,o){const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);const W=r.width,H=r.height;c.clearRect(0,0,W,H);
+  const L=48,R=10,T=12,B=34;const tx=v=>o.logx?Math.log10(v):v,ty=v=>o.logy?Math.log10(v):v;
+  const X0=tx(o.xmin),X1=tx(o.xmax),Y0=ty(o.ymin),Y1=ty(o.ymax);const PX=v=>L+(tx(v)-X0)/(X1-X0)*(W-L-R),PY=v=>T+(1-(ty(v)-Y0)/(Y1-Y0))*(H-T-B);
+  c.font='11px Segoe UI,Arial';c.fillStyle='#777';c.strokeStyle='#eceef3';c.lineWidth=1;
+  const ticks=(a,b,log)=>{if(log){const t=[];for(let e=Math.ceil(a);e<=Math.floor(b);e++)t.push(Math.pow(10,e));return t;}const s=niceStep((b-a)/5),t=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-12;v+=s)t.push(+v.toPrecision(10));return t;};
+  for(const v of ticks(X0,X1,o.logx)){const p=PX(v);c.beginPath();c.moveTo(p,T);c.lineTo(p,H-B);c.stroke();c.textAlign='center';c.fillText(o.logx?'10'+sup(Math.round(Math.log10(v))):fmt(v,3),p,H-B+13);}
+  for(const v of ticks(Y0,Y1,o.logy)){const p=PY(v);c.beginPath();c.moveTo(L,p);c.lineTo(W-R,p);c.stroke();c.textAlign='right';c.fillText(o.logy?'10'+sup(Math.round(Math.log10(v))):fmt(v,3),L-4,p+4);}
+  c.strokeStyle='#999';c.strokeRect(L,T,W-L-R,H-T-B);
+  if(!o.logy&&o.ymin<0&&o.ymax>0){c.strokeStyle='#555';c.beginPath();c.moveTo(L,PY(0));c.lineTo(W-R,PY(0));c.stroke();}
+  if(o.vlines)for(const v of o.vlines){c.strokeStyle=v.color||'#aaa';c.setLineDash([4,4]);c.beginPath();c.moveTo(PX(v.x),T);c.lineTo(PX(v.x),H-B);c.stroke();c.setLineDash([]);if(v.t){c.fillStyle=v.color||'#888';c.textAlign='left';c.fillText(v.t,PX(v.x)+3,T+11);}}
+  c.save();c.beginPath();c.rect(L,T,W-L-R,H-T-B);c.clip();
+  for(const s of o.series){c.strokeStyle=s.color;c.lineWidth=s.width||2;c.setLineDash(s.dash||[]);c.beginPath();let pen=false;for(const [x,y] of s.pts){if(!isFinite(y)||(o.logy&&y<=0)||(o.logx&&x<=0)){pen=false;continue;}const px=PX(x),py=Math.max(-1e4,Math.min(1e4,PY(y)));pen?c.lineTo(px,py):c.moveTo(px,py);pen=true;}c.stroke();}
+  c.setLineDash([]);if(o.marker&&isFinite(o.marker.y)){c.fillStyle=o.marker.color||'#ef6c00';c.beginPath();c.arc(PX(o.marker.x),PY(o.marker.y),5,0,7);c.fill();}
+  c.restore();c.fillStyle='#444';c.font='12px Segoe UI,Arial';c.textAlign='center';c.fillText(o.xlabel||'',L+(W-L-R)/2,H-4);
+  c.save();c.translate(11,T+(H-T-B)/2);c.rotate(-Math.PI/2);c.fillText(o.ylabel||'',0,0);c.restore();
+  if(o.legend){let y=T+14;c.textAlign='left';for(const s of o.series)if(s.name){c.strokeStyle=s.color;c.lineWidth=2;c.setLineDash(s.dash||[]);c.beginPath();c.moveTo(W-R-118,y-4);c.lineTo(W-R-98,y-4);c.stroke();c.setLineDash([]);c.fillStyle='#333';c.fillText(s.name,W-R-94,y);y+=15;}}}
+// tabs + slider helpers
+function setupTabs(tabs,onSwitch){const go=n=>{if(!tabs.includes(n))n=tabs[0];$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));$$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.tab===n));history.replaceState(null,'','#'+n);onSwitch(n);};
+  $$('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));go(location.hash.slice(1));}
+function slider(id,fn,f=v=>v){const el=document.getElementById(id),out=document.getElementById(id+'_v');const up=()=>{const v=+el.value;if(out)out.textContent=f(v);fn(v);};el.addEventListener('input',up);up();return el;}
+function pointer(cv,{down,move,up}){let active=false;const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  cv.addEventListener('pointerdown',e=>{if(down&&down(...pos(e))!==false){active=true;cv.setPointerCapture(e.pointerId);}});
+  cv.addEventListener('pointermove',e=>{const p=pos(e);if(active)move&&move(...p);else if(cv._hover)cv.style.cursor=cv._hover(...p)?'grab':'default';});
+  cv.addEventListener('pointerup',e=>{if(active){active=false;up&&up(...pos(e));}});}
+</script>
+<script>
+const cv=$('#cv'),ctx=cv.getContext('2d');let tab='assemble';let W=0,H=0;
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;}
+window.addEventListener('resize',resize);
+const T={};
+/* ---------- assemble ---------- */
+const A={q:[2,-2,3],a:0.2,placed:[false,false,false],anim:null,work:[0,0,0]};
+function Wneeded(i){let w=0;for(let j=0;j<i;j++)if(A.placed[j])w+=K*A.q[i]*A.q[j]*1e-12/(Math.abs(i-j)*A.a);return w;}
+T.assemble={enter(){$('#hint').textContent='Press the steps in order';},
+ step(dt){if(!A.anim)return;A.anim.t+=dt*0.8;if(A.anim.t>=1){const i=A.anim.i;A.placed[i]=true;A.work[i]=Wneeded(i);A.anim=null;}},
+ draw(){ctx.clearRect(0,0,W,H);const y=H*0.38,x0=W*0.16,sp=W*0.2;ctx.strokeStyle='#bbb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(W-30,y);ctx.stroke();
+  label(ctx,'from ∞ →',W-110,y-14,'#999',14);
+  for(let i=0;i<3;i++){const x=x0+i*sp;ctx.strokeStyle='#ddd';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.stroke();ctx.setLineDash([]);label(ctx,['x = 0','x = a','x = 2a'][i],x,y+40,'#777',13,'center');}
+  for(let i=0;i<3;i++){let x=null;if(A.placed[i])x=x0+i*sp;else if(A.anim&&A.anim.i===i){const t=1-Math.pow(1-A.anim.t,2);x=W-40+(x0+i*sp-(W-40))*t;}
+   if(x!==null)drawCharge(ctx,x,y,A.q[i],18,'q'+'₁₂₃'[i]+' = '+A.q[i]+' µC');}
+  // pair lines
+  for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)if(A.placed[i]&&A.placed[j]){const u=K*A.q[i]*A.q[j]*1e-12/((j-i)*A.a);const xa=x0+i*sp+(j-i>1?-6:6),xb=x0+j*sp+(j-i>1?6:-6),yy=y-62-(j-i-1)*38;ctx.strokeStyle=u>0?'#c62828':'#1565c0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xa,y-46);ctx.lineTo(xa,yy);ctx.lineTo(xb,yy);ctx.lineTo(xb,y-46);ctx.stroke();label(ctx,'U'+'₁₂₃'[i]+'₁₂₃'[j]+' = '+fmt(u,3)+' J',(xa+xb)/2,yy-6,u>0?'#c62828':'#1565c0',13,'center',true);}
+  // bars
+  const by=H*0.86,bh=H*0.3,mx=Math.max(1e-6,...[0,1,2].map(i=>Math.abs(A.work[i])),Math.abs(A.work.reduce((a,b)=>a+b,0)));
+  const items=[['W₁',A.work[0]],['W₂',A.work[1]],['W₃',A.work[2]],['total',A.work.reduce((a,b)=>a+b,0)]];
+  ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(W*0.12,by-bh/2);ctx.lineTo(W*0.88,by-bh/2);ctx.stroke();
+  items.forEach(([n,v],k)=>{const bx=W*0.18+k*W*0.18,h=v/mx*bh*0.36,b0=by-bh/2;ctx.fillStyle=k===3?'#2e7d32':(v>=0?'#ef9a9a':'#90caf9');ctx.fillRect(bx-22,b0-Math.max(h,0),44,Math.abs(h));label(ctx,n,bx,b0+bh*0.5+16,'#333',13,'center',true);label(ctx,fmt(v,3)+' J',bx,h>=0?b0-h-8:b0-h+16,'#333',12,'center');});
+  label(ctx,'work done by the external agent',W*0.5,by-bh/2-bh*0.5-10,'#555',13,'center');
+  const Us=K*1e-12*(A.q[0]*A.q[1]/A.a+A.q[0]*A.q[2]/(2*A.a)+A.q[1]*A.q[2]/A.a);
+  $('#a_read').innerHTML=`<div><span>W₁ (no field yet)</span><b>${fmt(A.work[0],3)} J</b></div><div><span>W₂ = U₁₂</span><b>${fmt(A.work[1],3)} J</b></div><div><span>W₃ = U₁₃ + U₂₃</span><b>${fmt(A.work[2],3)} J</b></div><div><span>U_system = Σ kqᵢqⱼ/rᵢⱼ</span><b>${fmt(Us,4)} J</b></div>`;
+  $('#badge').innerHTML=A.placed.every(x=>x)?(Us>0?'U > 0: the agent did net work, the charges would fly apart':'U < 0: the system is bound; work is needed to pull it apart'):'bring the charges in one at a time';}};
+function resetA(){A.placed=[false,false,false];A.work=[0,0,0];A.anim=null;}
+[0,1,2].forEach(i=>slider('a_q'+(i+1),v=>{A.q[i]=v;resetA();},v=>v));slider('a_a',v=>{A.a=v/100;resetA();},v=>v);
+[1,2,3].forEach(i=>$('#a_'+i).onclick=()=>{const k=i-1;if(A.placed[k]||A.anim)return;for(let j=0;j<k;j++)if(!A.placed[j])return;A.anim={i:k,t:0};});$('#a_r').onclick=resetA;
+/* ---------- energy ---------- */
+const P={p:{q:1,m:1.673e-27,n:'proton'},e:{q:-1,m:9.109e-31,n:'electron'},a:{q:2,m:6.645e-27,n:'alpha'}};let part='p';
+const E={VA:200,VB:50,s:0,v:0,run:false,done:false,msg:''};
+T.energy={enter(){$('#hint').textContent='A and B are two points in a field; release the particle at A';},
+ step(dt){if(!E.run)return;const p=P[part];const dV=E.VA-E.VB,qd=p.q*dV;if(qd<=0){E.run=false;E.msg='The force pushes this particle away from B: it cannot get there from rest.';return;}
+  E.s=Math.min(1,E.s+dt*(0.25+E.s*1.2));if(E.s>=1){E.run=false;E.done=true;}},
+ draw(){ctx.clearRect(0,0,W,H);const p=P[part],e=1.602e-19;const xA=W*0.18,xB=W*0.7,y=H*0.32;
+  const Vs=x=>E.VA+(E.VB-E.VA)*(x-xA)/(xB-xA);
+  for(let x=xA-60;x<xB+60;x+=4){const v=Vs(Math.max(xA,Math.min(xB,x)));const t=Math.max(-1,Math.min(1,v/300));ctx.fillStyle=t>=0?`rgba(198,40,40,${0.08+0.25*t})`:`rgba(21,101,192,${0.08-0.25*t})`;ctx.fillRect(x,y-60,4,120);}
+  label(ctx,'A: V = '+E.VA+' V',xA,y-72,'#333',15,'center',true);label(ctx,'B: V = '+E.VB+' V',xB,y-72,'#333',15,'center',true);
+  if(E.VA!==E.VB){const dir=E.VA>E.VB?1:-1;for(const yy of[y-40,y+40])arrow(ctx,W*0.44-dir*40,yy,W*0.44+dir*40,yy,'#2e7d32',2.5,10);label(ctx,'E (towards lower V)',W*0.44,y+75,'#2e7d32',13,'center');}
+  const x=xA+(xB-xA)*E.s;drawCharge(ctx,x,y,p.q,14,p.n);
+  const dU=p.q*e*(Vs(x)-E.VA);const K_=Math.max(0,-dU);const tot=p.q*e*E.VA;
+  // bars
+  const by=H*0.88,bh=H*0.32;const sc=bh*0.45/Math.max(1e-30,Math.abs(p.q*e*300));
+  const bars=[['K',K_,'#ffb300'],['U = qV',p.q*e*Vs(x),p.q*Vs(x)>=0?'#ef9a9a':'#90caf9'],['K + U',K_+p.q*e*Vs(x),'#2e7d32']];
+  const base=by-bh/2;ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(W*0.15,base);ctx.lineTo(W*0.75,base);ctx.stroke();
+  bars.forEach(([n,v,c],k)=>{const bx=W*0.25+k*W*0.2,h=v*sc;ctx.fillStyle=c;ctx.fillRect(bx-24,base-Math.max(h,0),48,Math.abs(h));label(ctx,n,bx,base+ (h<0?Math.abs(h)+18:18),'#333',13,'center',true);label(ctx,fmt(v/e,4)+' eV',bx,base-(h>0?h+8:-6-(h<0?0:0))-(h<=0?0:0),'#333',12,'center');});
+  const dVab=E.VA-E.VB;const Kf=p.q*e*dVab;const vB=Kf>0?Math.sqrt(2*Kf/p.m):NaN;
+  $('#e_read').innerHTML=`<div><span>particle</span><b>${p.n} (q = ${p.q>0?'+':''}${p.q}e)</b></div><div><span>K_B = q(V_A − V_B)</span><b>${Kf>0?fmt(Kf,3)+' J':'—'}</b></div><div><span>in electron-volts</span><b>${Kf>0?fmt(Kf/e,4)+' eV':'—'}</b></div><div><span>speed at B, √(2q(V_A−V_B)/m)</span><b>${Kf>0?fmt(vB,3)+' m/s':'—'}</b></div>`+(E.msg?`<div style="display:block;color:#b71c1c;margin-top:4px">${E.msg}</div>`:'');
+  $('#badge').innerHTML=E.done?'arrived at B: <b>U → K</b>, total energy unchanged':'total energy K + U is conserved';}};
+function resetE(){E.s=0;E.run=false;E.done=false;E.msg='';}
+$$('#e_p button').forEach(b=>b.onclick=()=>{$$('#e_p button').forEach(o=>o.classList.toggle('on',o===b));part=b.dataset.p;resetE();});
+slider('e_VA',v=>{E.VA=v;resetE();});slider('e_VB',v=>{E.VB=v;resetE();});
+$('#e_go').onclick=()=>{resetE();E.run=true;};$('#e_r').onclick=resetE;
+/* ---------- slope ---------- */
+let kind='cond';const S={r:1.6};
+const F={cond:{V:r=>r<1?1:1/r,E:r=>r<1?0:1/(r*r),x:'r / R',R:1,max:3,min:0.02},
+ ins:{V:r=>r<1?(3-r*r)/2:1/r,E:r=>r<1?r:1/(r*r),x:'r / R',R:1,max:3,min:0.02},
+ ring:{V:x=>1/Math.sqrt(x*x+1),E:x=>x/Math.pow(x*x+1,1.5),x:'x / a',R:null,max:3,min:-3},
+ disk:{V:x=>2*(Math.sqrt(x*x+1)-Math.abs(x)),E:x=>2*Math.sign(x)*(1-Math.abs(x)/Math.sqrt(x*x+1)),x:'x / R',R:null,max:3,min:-3},
+ plates:{V:x=>x<0?1:x>1?0:1-x,E:x=>x<0||x>1?0:1,x:'x / d',R:null,max:2,min:-1}};
+T.slope={enter(){$('#hint').textContent='Drag across either graph to move the probe';},step(){},
+ draw(){ctx.clearRect(0,0,W,H);const f=F[kind];const L=60,R=W-30,top1=30,h1=(H-100)/2,top2=top1+h1+40;
+  const xs=[];for(let k=0;k<=600;k++)xs.push(f.min+(f.max-f.min)*k/600);
+  const Vv=xs.map(f.V),Ev=xs.map(f.E);const vmax=Math.max(...Vv)*1.15,vmin=Math.min(0,Math.min(...Vv)),emax=Math.max(...Ev.map(Math.abs))*1.2;
+  const PX=x=>L+(x-f.min)/(f.max-f.min)*(R-L);const PV=v=>top1+h1-(v-vmin)/(vmax-vmin)*h1;const PE=e=>top2+h1/2-e/emax*h1/2;
+  for(const [t,hh,lab] of [[top1,h1,'V'],[top2,h1,'E']]){ctx.strokeStyle='#ccc';ctx.strokeRect(L,t,R-L,hh);label(ctx,lab,L-30,t+hh/2,'#333',16,'left',true);}
+  ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(L,PE(0));ctx.lineTo(R,PE(0));ctx.stroke();if(f.min<0){ctx.beginPath();ctx.moveTo(PX(0),top1);ctx.lineTo(PX(0),top1+h1);ctx.moveTo(PX(0),top2);ctx.lineTo(PX(0),top2+h1);ctx.stroke();}
+  if(f.R){ctx.setLineDash([4,4]);ctx.strokeStyle='#8a6d2b';for(const t of[top1,top2]){ctx.beginPath();ctx.moveTo(PX(1),t);ctx.lineTo(PX(1),t+h1);ctx.stroke();}ctx.setLineDash([]);label(ctx,'surface',PX(1)+4,top1+14,'#8a6d2b',12);}
+  if(kind==='plates'){ctx.setLineDash([4,4]);ctx.strokeStyle='#888';for(const xx of[0,1])for(const t of[top1,top2]){ctx.beginPath();ctx.moveTo(PX(xx),t);ctx.lineTo(PX(xx),t+h1);ctx.stroke();}ctx.setLineDash([]);label(ctx,'+ plate',PX(0)+4,top1+14,'#c62828',12);label(ctx,'− plate',PX(1)+4,top1+14,'#1565c0',12);}
+  ctx.lineWidth=2.5;ctx.strokeStyle='#6a1b9a';ctx.beginPath();xs.forEach((x,i)=>i?ctx.lineTo(PX(x),PV(Vv[i])):ctx.moveTo(PX(x),PV(Vv[i])));ctx.stroke();
+  ctx.strokeStyle='#2e7d32';ctx.beginPath();xs.forEach((x,i)=>i?ctx.lineTo(PX(x),PE(Ev[i])):ctx.moveTo(PX(x),PE(Ev[i])));ctx.stroke();ctx.lineWidth=1;
+  const r=Math.max(f.min,Math.min(f.max,S.r));const h=1e-4;const slope=(f.V(r+h)-f.V(r-h))/(2*h);const v=f.V(r),e=f.E(r);
+  const dx=(f.max-f.min)*0.12;ctx.strokeStyle='#d32f2f';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(PX(r-dx),PV(v-slope*dx));ctx.lineTo(PX(r+dx),PV(v+slope*dx));ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle='#d32f2f';ctx.beginPath();ctx.arc(PX(r),PV(v),6,0,7);ctx.fill();ctx.fillStyle='#ef6c00';ctx.beginPath();ctx.arc(PX(r),PE(e),6,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.25)';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(PX(r),top1);ctx.lineTo(PX(r),top2+h1);ctx.stroke();ctx.setLineDash([]);
+  label(ctx,'slope dV/dr = '+slope.toFixed(3),PX(r)+10,PV(v)-12,'#d32f2f',13,'left',true);label(ctx,'E = −slope = '+e.toFixed(3),PX(r)+10,PE(e)-10,'#ef6c00',13,'left',true);
+  label(ctx,f.x,R-40,top2+h1+22,'#555',13);
+  $('#s_read').innerHTML=`<div><span>position</span><b>${r.toFixed(2)} (${f.x})</b></div><div><span>V</span><b>${v.toFixed(3)}</b></div><div><span>dV/dr</span><b>${slope.toFixed(3)}</b></div><div><span>E (= −dV/dr)</span><b>${e.toFixed(3)}</b></div><div class="note" style="margin:2px 0 0">units: V in kQ/R (or kQ/a, σR/2ε₀, ΔV), E in matching units</div>`;
+  $('#badge').innerHTML=Math.abs(slope)<1e-3?'V flat → <b>E = 0</b> (V itself need not be 0)':'steeper V → stronger E';
+  this._map={PX,L,R,min:f.min,max:f.max};}};
+$$('#s_k button').forEach(b=>b.onclick=()=>{$$('#s_k button').forEach(o=>o.classList.toggle('on',o===b));kind=b.dataset.k;const f=F[kind];const el=$('#s_r');el.min=f.min;el.max=f.max;if(S.r<f.min||S.r>f.max)S.r=(f.min+f.max)/2;el.value=S.r;$('#s_r_v').textContent=(+S.r).toFixed(2);});
+slider('s_r',v=>S.r=v,v=>v.toFixed(2));
+pointer(cv,{down:(x,y)=>tab==='slope',move:(x)=>{const m=T.slope._map;if(!m)return;S.r=m.min+(x-m.L)/(m.R-m.L)*(m.max-m.min);S.r=Math.max(m.min,Math.min(m.max,S.r));$('#s_r').value=S.r;$('#s_r_v').textContent=S.r.toFixed(2);},up:()=>{}});
+/* ---------- superpose: V is a scalar ---------- */
+const nf=v=>Math.abs(v)>=1000&&Math.abs(v)<1e6?Math.round(v).toLocaleString('en-US'):fmt(v,3);const SUB='₀₁₂₃₄₅₆₇₈₉',sub=n=>String(n).split('').map(d=>SUB[d]).join('');
+const U={mode:'pts',q:[],P:[0.25,0.12],sel:0,drag:null,heat:null,heatKey:'',x:0.1,N:1,M:1,Q:5e-9,a:0.1};
+const PRE={one:[[-0.15,0,3]],dip:[[-0.15,0,3],[0.15,0,-3]],three:[[-0.3,-0.1,2],[0,0.18,-2],[0.25,-0.15,3]]};
+function preset(n){U.q=PRE[n].map(([x,y,q])=>({x,y,q}));U.sel=0;U.P=n==='three'?[-0.05,-0.25]:[0,0.2];syncQ();}
+const uMap=()=>{const s=Math.min(W/1.4,H/1.0);return {s,X:x=>W/2+x*s,Y:y=>H/2-y*s,ix:p=>(p-W/2)/s,iy:p=>-(p-H/2)/s};};
+function fieldAt(x,y){let V=0,Ex=0,Ey=0;const parts=U.q.map(c=>{const dx=x-c.x,dy=y-c.y,r=Math.max(1e-3,Math.hypot(dx,dy));const v=K*c.q*1e-9/r,e=K*c.q*1e-9/(r*r);V+=v;Ex+=e*dx/r;Ey+=e*dy/r;return {r,v,ex:e*dx/r,ey:e*dy/r};});return {V,Ex,Ey,parts};}
+function syncQ(){const c=U.q[U.sel];const el=$('#u_q');if(c){el.value=c.q;$('#u_q_v').textContent=c.q;}el.disabled=!c;}
+function heatmap(m){const key=W+'|'+H+'|'+U.q.map(c=>c.x+','+c.y+','+c.q).join(';');if(key===U.heatKey)return U.heat;
+  const st=4,w=Math.ceil(W/st),h=Math.ceil(H/st),oc=document.createElement('canvas');oc.width=w;oc.height=h;const o=oc.getContext('2d'),img=o.createImageData(w,h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=fieldAt(m.ix(i*st+st/2),m.iy(j*st+st/2)).V,t=Math.tanh(v/250),k=4*(j*w+i);
+    if(t>=0){img.data[k]=211;img.data[k+1]=47;img.data[k+2]=47;}else{img.data[k]=21;img.data[k+1]=101;img.data[k+2]=192;}img.data[k+3]=Math.round(150*Math.abs(t));}
+  o.putImageData(img,0,0);U.heat=oc;U.heatKey=key;return oc;}
+function drawPts(){const m=uMap();ctx.imageSmoothingEnabled=true;ctx.drawImage(heatmap(m),0,0,W,H);
+  const [px,py]=U.P,f=fieldAt(px,py),PX=m.X(px),PY=m.Y(py);
+  // distance lines + V_i labels
+  U.q.forEach((c,i)=>{const cx=m.X(c.x),cy=m.Y(c.y);ctx.strokeStyle='rgba(0,0,0,.25)';ctx.setLineDash([5,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(PX,PY);ctx.stroke();ctx.setLineDash([]);
+    const p=f.parts[i];if(Math.hypot(cx-PX,cy-PY)>140)label(ctx,'r'+sub(i+1)+' = '+p.r.toFixed(2)+' m',PX+(cx-PX)*0.55+6,PY+(cy-PY)*0.55-6,'#555',12);});
+  U.q.forEach((c,i)=>{const p=f.parts[i];drawCharge(ctx,m.X(c.x),m.Y(c.y),c.q,16,null,i===U.sel);
+    label(ctx,'q'+sub(i+1)+' = '+(c.q>0?'+':'')+c.q+' nC',m.X(c.x),m.Y(c.y)-24,c.q>0?'#c62828':'#1565c0',13,'center',true);
+    label(ctx,'V'+sub(i+1)+' = '+(p.v>=0?'+':'')+fmt(p.v,3)+' V',m.X(c.x),m.Y(c.y)+34,'#333',13,'center');});
+  // E: tip-to-tail
+  const mags=f.parts.map(p=>Math.hypot(p.ex,p.ey)),En=Math.hypot(f.Ex,f.Ey),sc=110/Math.max(1e-9,...mags,En);
+  let tx=PX,ty=PY;f.parts.forEach((p,i)=>{const nx=tx+p.ex*sc,ny=ty-p.ey*sc;arrow(ctx,tx,ty,nx,ny,U.q[i].q>0?'#e57373':'#64b5f6',2.5,10);label(ctx,'E'+sub(i+1),(tx+nx)/2+6,(ty+ny)/2+4,U.q[i].q>0?'#c62828':'#1565c0',12,'left',true);tx=nx;ty=ny;});
+  if(U.q.length>1)arrow(ctx,PX,PY,tx,ty,'#2e7d32',4,14);
+  ctx.fillStyle='#ef6c00';ctx.beginPath();ctx.arc(PX,PY,7,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  label(ctx,'P',PX-16,PY-10,'#ef6c00',16,'center',true);
+  const sumAbs=mags.reduce((a,b)=>a+b,0);
+  $('#u_read').innerHTML=`<table class="comp"><tr><th></th><th>q (nC)</th><th>r (m)</th><th>Vᵢ (V)</th><th>|Eᵢ| (N/C)</th></tr>`+
+    f.parts.map((p,i)=>`<tr><td>${i+1}</td><td>${U.q[i].q}</td><td>${p.r.toFixed(3)}</td><td>${(p.v>=0?'+':'')+fmt(p.v,3)}</td><td>${nf(mags[i])}</td></tr>`).join('')+
+    `<tr class="sum"><td>Σ</td><td></td><td></td><td>${(f.V>=0?'+':'')+fmt(f.V,3)}</td><td>${nf(sumAbs)}</td></tr></table>`+
+    `<div style="margin-top:6px"><span>V at P = plain sum</span><b>${fmt(f.V,3)} V</b></div><div><span>|E| at P (vector sum)</span><b style="color:#2e7d32">${nf(En)} N/C</b></div>`;
+  $('#badge').innerHTML=U.q.length>1?`|E<sub>net</sub>| = ${nf(En)} N/C, but Σ|Eᵢ| = ${nf(sumAbs)} N/C`:'one charge: V = kq/r';}
+// ring / disk seen in perspective, axis along screen x
+function drawRD(){const ring=U.mode==='ring',a=U.a,x=U.x;const s=Math.min(W*0.5/(0.4+a*0.6),H*0.36/a),cx=W*0.28,cy=H*0.48,f=0.32;
+  const S=(X,Y,Z)=>[cx+X*s+Z*s*f,cy-Y*s];
+  ctx.strokeStyle='#999';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-a*s*0.8,cy);ctx.lineTo(cx+0.45*s,cy);ctx.stroke();label(ctx,'x',cx+0.45*s+6,cy+5,'#555',15);
+  const [Px,Py]=S(x,0,0);let Ex=0,Ey=0,Ez=0,V=0;const kQ=K*U.Q;
+  if(ring){const N=U.N,r=Math.hypot(x,a);ctx.strokeStyle='#bbb';ctx.setLineDash([3,4]);ctx.beginPath();for(let t=0;t<=64;t++){const th=t/64*2*Math.PI,[X,Y]=S(0,a*Math.cos(th),a*Math.sin(th));t?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();ctx.setLineDash([]);
+    const pcs=[];for(let i=0;i<N;i++){const th=i/N*2*Math.PI,y=a*Math.cos(th),z=a*Math.sin(th),e=kQ/N/(r*r);pcs.push({y,z,ex:e*x/r,ey:-e*y/r,ez:-e*z/r});V+=kQ/N/r;}
+    pcs.sort((p,q)=>p.z-q.z).forEach(p=>{const [X,Y]=S(0,p.y,p.z);ctx.strokeStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(Px,Py);ctx.stroke();drawCharge(ctx,X,Y,1,N>24?6:N>8?9:12);});
+    pcs.forEach(p=>{Ex+=p.ex;Ey+=p.ey;Ez+=p.ez;});
+    const Eax=kQ*x/Math.pow(x*x+a*a,1.5),sc=120/Math.max(1e-9,kQ/(r*r));
+    if(N<=24){let tx=Px,ty=Py;pcs.forEach(p=>{const nx=tx+(p.ex+p.ez*f)*sc,ny=ty-p.ey*sc;arrow(ctx,tx,ty,nx,ny,'rgba(229,115,115,.85)',1.8,N>8?6:9);tx=nx;ty=ny;});}
+    arrow(ctx,Px,Py,Px+(Ex+Ez*f)*sc,Py-Ey*sc,'#2e7d32',4,14);
+    const Eperp=Math.hypot(Ey,Ez);
+    label(ctx,'every piece is the same distance r = √(x² + a²) = '+r.toFixed(3)+' m from P',W*0.5,H-24,'#555',14,'center');
+    $('#u_read').innerHTML=`<div><span>charge per piece Δq = Q/N</span><b>${fmt(U.Q/N*1e9,3)} nC</b></div><div><span>V = N · kΔq / r</span><b>${fmt(V,4)} V</b></div><div><span>formula kQ/√(x²+a²)</span><b>${fmt(kQ/r,4)} V</b></div><div><span>E along axis</span><b>${nf(Ex)} N/C</b></div><div><span>E sideways (should cancel)</span><b style="color:${Eperp>1e-6*Math.abs(Ex)+1e-9?'#b71c1c':'#2e7d32'}">${nf(Eperp<1e-9*kQ?0:Eperp)} N/C</b></div><div><span>formula kQx/(x²+a²)^(3/2)</span><b>${nf(Eax)} N/C</b></div>`;
+    $('#badge').innerHTML=N===1?'N = 1: V is already right, E points the wrong way':'V exact for any N · E needs the pieces to cancel sideways';
+    plotRD(x=>kQ/Math.hypot(x,a),null);}
+  else{const M=U.M,R=a,sig=U.Q/(Math.PI*R*R);
+    for(let i=M;i>=1;i--){const ri=(i-0.5)*R/M,dq=sig*2*Math.PI*ri*(R/M);V+=K*dq/Math.hypot(x,ri);
+      const ro=i*R/M;ctx.fillStyle=i%2?'rgba(239,154,154,.75)':'rgba(229,115,115,.75)';ctx.strokeStyle='#c62828';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,ro*s*f,ro*s,0,0,7);ctx.fill();ctx.stroke();}
+    const exact=2*Math.PI*K*sig*(Math.hypot(x,R)-x);
+    ctx.strokeStyle='rgba(0,0,0,.25)';ctx.setLineDash([4,4]);for(const sgn of[1,-1]){ctx.beginPath();ctx.moveTo(cx,cy-sgn*R*s);ctx.lineTo(Px,Py);ctx.stroke();}ctx.setLineDash([]);
+    label(ctx,'each ring: dq = σ · 2πr · dr,  dV = k dq / √(x² + r²)',W*0.5,H-24,'#555',14,'center');
+    const err=(V-exact)/exact*100;
+    $('#u_read').innerHTML=`<div><span>rings M (width R/M)</span><b>${M}</b></div><div><span>Σ dV over the rings</span><b>${fmt(V,4)} V</b></div><div><span>exact 2πkσ(√(x²+R²) − x)</span><b>${fmt(exact,4)} V</b></div><div><span>difference</span><b>${Math.abs(err)<0.005?'< 0.01':err.toFixed(2)} %</b></div>`;
+    $('#badge').innerHTML='more, thinner rings → the sum becomes the integral';
+    plotRD(xx=>2*Math.PI*K*sig*(Math.hypot(xx,R)-xx),xx=>{let v=0;for(let i=1;i<=M;i++){const ri=(i-0.5)*R/M;v+=K*sig*2*Math.PI*ri*(R/M)/Math.hypot(xx,ri);}return v;});}
+  ctx.fillStyle='#ef6c00';ctx.beginPath();ctx.arc(Px,Py,7,0,7);ctx.fill();label(ctx,'P',Px,Py+26,'#ef6c00',16,'center',true);
+  label(ctx,ring?'ring: radius a = 0.10 m, Q = +5 nC':'disk: radius R = 0.10 m, Q = +5 nC',52,62,'#333',15,'left',true);}
+function plotRD(exact,approx){const xs=[];for(let k=0;k<=120;k++)xs.push(0.4*k/120);const ymax=exact(0)*1.1;
+  const series=[{pts:xs.map(x=>[x,exact(x)]),color:'#6a1b9a',width:2.5,name:'formula'}];if(approx)series.push({pts:xs.map(x=>[x,approx(x)]),color:'#ef6c00',width:2,dash:[6,4],name:'sum of '+U.M+' ring'+(U.M>1?'s':'')});
+  plot($('#u_plot'),{xmin:0,xmax:0.4,ymin:0,ymax:Math.max(ymax,approx?approx(0)*1.05:0),series,xlabel:'x (m)',ylabel:'V (V)',legend:true,marker:{x:U.x,y:approx?approx(U.x):exact(U.x)}});}
+const UTRY={pts:'<b>Try:</b> make the dipole and put P on the perpendicular bisector. V = 0 there, but the green E arrow is clearly not zero. Then compare the two Σ columns: the V column is the real answer, the |E| column is not.',
+ ring:'<b>Try:</b> set N = 1. V is already exactly kQ/√(x²+a²), because every piece of the ring is the same distance from P. E is not: one piece pushes P off the axis. Raise N to 2, 3, 8 and watch the sideways parts cancel.',
+ disk:'<b>Try:</b> start with M = 1 (all the charge on one ring) and raise M. The orange sum approaches the purple formula from slide 22: this is the integral ∫ k dq / √(x² + r²) done one ring at a time.'};
+function setUMode(m){U.mode=m;$$('#u_m button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#u_pts').style.display=m==='pts'?'':'none';$('#u_rd').style.display=m==='pts'?'none':'';
+  $('#u_Nrow').style.display=m==='ring'?'':'none';$('#u_Mrow').style.display=m==='disk'?'':'none';$('#u_plot').style.display=m==='pts'?'none':'block';$('#u_try').innerHTML=UTRY[m];
+  $('#u_par').textContent=m==='ring'?'Ring: radius a = 0.10 m, total charge Q = +5 nC, split into N equal pieces.':'Disk: radius R = 0.10 m, total charge Q = +5 nC, split into M thin rings.';
+  $('#hint').textContent=m==='pts'?'Drag the charges or the probe P · click a charge to select it':'Use the sliders on the right';}
+T.superpose={enter(){setUMode(U.mode);},step(){},draw(){ctx.clearRect(0,0,W,H);U.mode==='pts'?drawPts():drawRD();}};
+$$('#u_m button').forEach(b=>b.onclick=()=>setUMode(b.dataset.m));
+$$('#u_pts [data-pre]').forEach(b=>b.onclick=()=>{$$('#u_pts [data-pre]').forEach(o=>o.classList.toggle('on',o===b));preset(b.dataset.pre);});
+const addQ=s=>{if(U.q.length>=6)return;U.q.push({x:(Math.random()-.5)*0.6,y:(Math.random()-.5)*0.4,q:2*s});U.sel=U.q.length-1;syncQ();};
+$('#u_addp').onclick=()=>addQ(1);$('#u_addn').onclick=()=>addQ(-1);
+$('#u_del').onclick=()=>{if(!U.q.length)return;U.q.splice(U.sel,1);U.sel=Math.max(0,U.sel-1);syncQ();};
+slider('u_q',v=>{const c=U.q[U.sel];if(c)c.q=v;},v=>v);
+slider('u_x',v=>U.x=v,v=>v.toFixed(3));slider('u_N',v=>U.N=v);slider('u_M',v=>U.M=v);
+pointer(cv,{down:(x,y)=>{if(tab!=='superpose'||U.mode!=='pts')return false;const m=uMap();
+   if(Math.hypot(x-m.X(U.P[0]),y-m.Y(U.P[1]))<16){U.drag='P';return true;}
+   for(let i=U.q.length-1;i>=0;i--)if(Math.hypot(x-m.X(U.q[i].x),y-m.Y(U.q[i].y))<20){U.drag=i;U.sel=i;syncQ();return true;}
+   U.P=[m.ix(x),m.iy(y)];U.drag='P';return true;},
+ move:(x,y)=>{if(tab!=='superpose'||U.drag===null)return;const m=uMap(),X=Math.max(-0.68,Math.min(0.68,m.ix(x))),Y=Math.max(-0.48,Math.min(0.48,m.iy(y)));if(U.drag==='P')U.P=[X,Y];else{U.q[U.drag].x=X;U.q[U.drag].y=Y;}},
+ up:()=>{U.drag=null;}});
+preset('three');
+resize();
+setupTabs(['assemble','superpose','energy','slope'],n=>{tab=n;T[n].enter();});
+let last=performance.now();(function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;T[tab].step(dt);T[tab].draw();requestAnimationFrame(loop);})(last);
+</script>
+</body></html>

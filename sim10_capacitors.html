@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 04 · Capacitors and Dielectrics</title>
+<style>:root{--navy:#1a3a8f;--pos:#d32f2f;--neg:#1565c0;--net:#2e7d32;--accent:#ef6c00;--ink:#1f2430;--muted:#5f6675;--line:#d9dde6;--bg:#f6f8fc}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:3px solid var(--navy);flex-wrap:wrap}
+header h1{font-size:22px;margin:0;color:var(--navy);font-weight:700}
+header .crumb{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;padding:7px 14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;background:#fff}
+#stage canvas.main{display:block;width:100%;height:100%;touch-action:none}
+aside{width:370px;flex:none;padding:14px 16px 24px;border-left:1px solid var(--line);overflow:auto;background:var(--bg);font-size:15px;line-height:1.4}
+.panel{display:none}.panel.on{display:block}
+aside h2{font-size:17px;margin:4px 0 8px;color:var(--navy)}
+.row{margin:8px 0}
+.row label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.row label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--navy)}
+input[type=range]:disabled{opacity:.35}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btns button{font:inherit;font-size:14px;padding:6px 11px;border:1px solid #b9c0cf;background:#fff;border-radius:7px;cursor:pointer}
+.btns button:hover{border-color:var(--navy)}
+.btns button.on{background:#e3e9f8;border-color:var(--navy);color:var(--navy);font-weight:600}
+.readout{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px;font-variant-numeric:tabular-nums}
+.note{font-size:13.5px;color:var(--muted);margin:8px 0}
+.try{font-size:13.5px;background:#fff8e6;border-left:4px solid #f0b429;padding:7px 10px;margin:12px 0;border-radius:4px}
+.try b{color:#8a5a00}
+table.comp{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.comp th,table.comp td{padding:3px 4px;text-align:right;border-bottom:1px solid var(--line)}
+table.comp th{color:var(--muted);font-weight:600}
+table.comp td:first-child,table.comp th:first-child{text-align:left}
+table.comp tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+td.up{color:#c62828;font-weight:600}td.dn{color:#1565c0;font-weight:600}
+.hint{position:absolute;left:14px;top:10px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.85);padding:3px 8px;border-radius:6px;pointer-events:none}
+.warn{color:#c62828;font-weight:600}
+</style></head>
+<body>
+<header>
+  <div><h1>Capacitors &amp; Dielectrics</h1><div class="crumb">207106 · Lecture 04 · Capacitance and Dielectrics · Live simulation 10</div></div>
+  <nav class="tabs"><button data-tab="plates">① Parallel plates</button><button data-tab="combine">② Combining capacitors</button><button data-tab="energy">③ Energy stored</button><button data-tab="dielectric">④ Dielectrics</button></nav>
+</header>
+<main>
+  <div id="stage"><canvas class="main" id="cv"></canvas><div class="hint" id="hint"></div></div>
+  <aside>
+    <div class="panel" data-tab="plates">
+      <h2>C = ε₀A/d depends only on geometry</h2>
+      <div class="btns" id="p_mode"><button data-m="conn" class="on">battery connected (V fixed)</button><button data-m="iso">isolated (Q fixed)</button></div>
+      <div class="row"><label>plate area A <b><span id="p_A_v"></span> cm²</b></label><input type="range" id="p_A" min="10" max="400" step="10" value="100"></div>
+      <div class="row"><label>separation d <b><span id="p_d_v"></span> mm</b></label><input type="range" id="p_d" min="0.5" max="10" step="0.1" value="1"></div>
+      <div class="row"><label>battery voltage V <b><span id="p_V_v"></span> V</b></label><input type="range" id="p_V" min="0" max="2000" step="10" value="100"></div>
+      <div class="btns"><button id="p_pin">📌 pin these values</button><button id="p_unpin">clear pin</button></div>
+      <div class="readout" id="p_read"></div>
+      <div class="note">Plates are square, in air. The gap is drawn enlarged. Field lines are spaced so that their density shows E.</div>
+      <div class="try"><b>Try:</b> pin the values, then double d twice: once with the battery connected, once isolated. <b>Connected:</b> V stays, so C, Q, E and U all halve. <b>Isolated:</b> Q stays, so V doubles, E does not change, and U doubles: you did work pulling the plates apart. Push V high with a small gap to see air break down.</div>
+    </div>
+    <div class="panel" data-tab="combine">
+      <h2>Parallel: same V. Series: same Q.</h2>
+      <div class="btns" id="c_topo"><button data-t="par">parallel</button><button data-t="ser">series</button><button data-t="mixA">(C₁ ∥ C₂) + C₃</button><button data-t="mixB">(C₁ + C₂) ∥ C₃</button><button data-t="slide" class="on">slide example (5 capacitors)</button></div>
+      <div id="c_sl"></div>
+      <div class="row"><label>battery voltage V <b><span id="c_V_v"></span> V</b></label><input type="range" id="c_V" min="1" max="24" step="1" value="12"></div>
+      <div class="btns"><button id="c_red">⤵ reduce one step</button><button id="c_undo">↶ undo</button><button id="c_reset">↺ original circuit</button></div>
+      <div class="readout" id="c_read"></div>
+      <div class="try"><b>Try:</b> with the slide example (five 5.0 nF capacitors, 12 V), press <b>reduce one step</b> three times: C₁, C₂, C₃ in parallel make 15 nF; that in series with C₄ makes 3.75 nF; that in parallel with C₅ makes C<sub>eq</sub> = 8.75 nF, so the battery delivers 105 nC. Then press <b>original circuit</b> and check: parallel branches share V, series pieces share Q.</div>
+    </div>
+    <div class="panel" data-tab="energy">
+      <h2>Charging takes work: U = ½QV</h2>
+      <div class="row"><label>capacitance C <b><span id="e_C_v"></span> µF</b></label><input type="range" id="e_C" min="1" max="200" step="1" value="100"></div>
+      <div class="row"><label>final voltage V <b><span id="e_V_v"></span> V</b></label><input type="range" id="e_V" min="100" max="5000" step="100" value="4000"></div>
+      <div class="row"><label>number of steps N <b><span id="e_N_v"></span></b></label><input type="range" id="e_N" min="1" max="40" step="1" value="5"></div>
+      <div class="btns"><button id="e_go">▶ charge it</button><button id="e_one">⏭ one step</button><button id="e_r">↺ reset</button></div>
+      <div class="readout" id="e_read"></div>
+      <div class="note" id="e_air"></div>
+      <div class="try"><b>Try:</b> the battery moves the charge in N equal packets dq, and each packet is pushed through the voltage that is already there. Set N = 1: the only packet moves at v = 0, so the staircase gives no work at all. Raise N and the staircase fills the triangle: the work approaches ½QV = ½CV². The defaults are the defibrillator example: 100 µF at 4000 V stores 800 J.</div>
+    </div>
+    <div class="panel" data-tab="dielectric">
+      <h2>A dielectric raises C by a factor K</h2>
+      <div class="btns" id="d_mode"><button data-m="conn" class="on">battery connected (V fixed)</button><button data-m="iso">isolated (Q fixed)</button></div>
+      <div class="row"><label>slab inserted <b><span id="d_f_v"></span> %</b></label><input type="range" id="d_f" min="0" max="100" step="1" value="0"></div>
+      <div class="row"><label>dielectric constant K <b><span id="d_K_v"></span></b></label><input type="range" id="d_K" min="1" max="20" step="0.05" value="3.1"></div>
+      <div class="btns" id="d_mat"><button data-k="2.1">Teflon 2.1</button><button data-k="2.25">polyethylene 2.25</button><button data-k="3.1" class="on">Mylar 3.1</button><button data-k="6">glass ≈ 6</button><button data-k="15">K = 15</button></div>
+      <div class="row"><label>battery voltage V <b><span id="d_V_v"></span> V</b></label><input type="range" id="d_V" min="0" max="500" step="10" value="100"></div>
+      <div class="btns"><button id="d_pin">📌 pin these values</button><button id="d_unpin">clear pin</button><button id="d_ex">slide example (K = 15, half filled)</button></div>
+      <div class="readout" id="d_read"></div>
+      <div class="note">Square plates, A = 100 cm², d = 2.5 mm. Drag the slab. Inside it, molecular dipoles line up with E, leaving bound charge on the slab faces (small symbols) that partly cancels the free charge on the plates.</div>
+      <div class="try"><b>Try:</b> pin the values with the slab out, then push it fully in. <b>Connected:</b> V and E = V/d stay the same, while Q and U grow by K (the battery supplies the extra charge). <b>Isolated:</b> Q stays, so V, E and U all drop by K. The slide example (half filled, K = 15) gives C = 283 pF: two capacitors in parallel.</div>
+    </div>
+  </aside>
+</main>
+<script>
+const EPS0=8.854e-12;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PRE=[[1e-12,'p'],[1e-9,'n'],[1e-6,'µ'],[1e-3,'m'],[1,''],[1e3,'k'],[1e6,'M']];
+function eng(v,unit,d=3){if(!isFinite(v))return '∞';if(Math.abs(v)<1e-15)return '0 '+unit;const a=Math.abs(v);let p=PRE[0];for(const q of PRE)if(a>=q[0]*0.9995)p=q;
+  return Number((v/p[0]).toPrecision(d)).toLocaleString('en-US')+' '+p[1]+unit;}
+function ratioCell(v,p){if(!p||!isFinite(v/p))return '<td>—</td>';const r=v/p;const cls=r>1.005?'up':r<0.995?'dn':'';return `<td class="${cls}">${r.toFixed(2)}×</td>`;}
+function table(rows,pin){let h='<table class="comp"><tr><th>quantity</th><th>now</th>'+(pin?'<th>pinned</th><th>now ÷ pinned</th>':'')+'</tr>';
+  for(const [k,l,v,u] of rows)h+=`<tr><td>${l}</td><td>${eng(v,u)}</td>`+(pin?`<td>${eng(pin[k],u)}</td>${ratioCell(v,pin[k])}`:'')+'</tr>';return h+'</table>';}
+function arrow(c,x0,y0,x1,y1,color,w=2,head=9){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<1)return;const ux=dx/L,uy=dy/L,h=Math.min(head,L*0.6);
+  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1-ux*h*0.8,y1-uy*h*0.8);c.stroke();
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-ux*h-uy*h*0.45,y1-uy*h+ux*h*0.45);c.lineTo(x1-ux*h+uy*h*0.45,y1-uy*h-ux*h*0.45);c.closePath();c.fill();c.restore();}
+function label(c,t,x,y,color='#1f2430',size=15,align='left',bold=false){c.save();c.font=(bold?'600 ':'')+size+'px Segoe UI,Arial';c.textAlign=align;c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y);c.restore();}
+function sign(c,x,y,pos,r=5,color=null,w=2){c.save();c.strokeStyle=color||(pos?'#d32f2f':'#1565c0');c.lineWidth=w;c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);if(pos){c.moveTo(x,y-r);c.lineTo(x,y+r);}c.stroke();c.restore();}
+function setupTabs(tabs,onSwitch){const go=n=>{if(!tabs.includes(n))n=tabs[0];$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));$$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.tab===n));history.replaceState(null,'','#'+n);onSwitch(n);};
+  $$('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));go(location.hash.slice(1));}
+function slider(id,fn,f=v=>v){const el=document.getElementById(id),out=document.getElementById(id+'_v');const up=()=>{const v=+el.value;if(out)out.textContent=f(v);fn(v);};el.addEventListener('input',up);up();el._up=up;return el;}
+function setSlider(id,v){const el=document.getElementById(id);el.value=v;el._up();}
+function pointer(cv,{down,move,up}){let active=false;const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  cv.addEventListener('pointerdown',e=>{if(down&&down(...pos(e))!==false){active=true;cv.setPointerCapture(e.pointerId);}});
+  cv.addEventListener('pointermove',e=>{const p=pos(e);if(active)move&&move(...p);else if(cv._hover)cv.style.cursor=cv._hover(...p)||'default';});
+  cv.addEventListener('pointerup',e=>{if(active){active=false;up&&up(...pos(e));}});}
+function modeButtons(sel,fn){$$(sel+' button').forEach(b=>b.onclick=()=>{$$(sel+' button').forEach(o=>o.classList.toggle('on',o===b));fn(b.dataset.m);});}
+</script>
+<script>
+const cv=$('#cv'),ctx=cv.getContext('2d');let tab='plates';let W=0,H=0;
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;}
+window.addEventListener('resize',resize);
+const T={};
+const SIGREF=EPS0*1e5, EREF=1e5;           // reference: 100 V across 1 mm
+
+/* ---------- shared: plates, field, battery ---------- */
+// g: {x0,x1,yT,yB, E, regions:[{xa,xb,sig}], slab:{xa,xb,inA,inB,K,sigB}|null, conn, vtxt, spark, battery}
+function drawPlates(g){
+  const c=ctx,th=8;
+  // battery and wires
+  if(g.battery!==false){const xb=g.x0-110,ym=(g.yT+g.yB)/2,sx=g.x0-55;
+    c.save();c.strokeStyle='#444';c.lineWidth=2;c.beginPath();c.moveTo(g.x0,g.yT-th/2);c.lineTo(sx+14,g.yT-th/2);c.moveTo(sx-14,g.yT-th/2);c.lineTo(xb,g.yT-th/2);c.lineTo(xb,ym-8);
+    c.moveTo(xb,ym+8);c.lineTo(xb,g.yB+th/2);c.lineTo(g.x0,g.yB+th/2);c.stroke();
+    c.lineWidth=3;c.beginPath();c.moveTo(xb-18,ym-8);c.lineTo(xb+18,ym-8);c.stroke();c.lineWidth=6;c.beginPath();c.moveTo(xb-9,ym+8);c.lineTo(xb+9,ym+8);c.stroke();
+    c.fillStyle='#444';c.beginPath();c.arc(sx-14,g.yT-th/2,4,0,7);c.arc(sx+14,g.yT-th/2,4,0,7);c.fill();
+    c.lineWidth=3;c.beginPath();c.moveTo(sx-14,g.yT-th/2);if(g.conn)c.lineTo(sx+14,g.yT-th/2);else c.lineTo(sx+10,g.yT-th/2-22);c.stroke();c.restore();
+    label(c,'+',xb+22,ym-10,'#d32f2f',15,'left',true);label(c,'−',xb+22,ym+20,'#1565c0',15,'left',true);
+    label(c,g.vtxt||'',xb-24,ym+5,'#1f2430',14,'right',true);
+    label(c,g.conn?'switch closed':'switch open',sx,g.yT-th/2-30,'#5f6675',12,'center');}
+  // slab
+  if(g.slab){const s=g.slab;c.save();c.fillStyle='rgba(255,183,77,.30)';c.strokeStyle='#e69a2e';c.lineWidth=1.5;c.fillRect(s.xa,g.yT+th/2+1,s.xb-s.xa,g.yB-g.yT-th-2);c.strokeRect(s.xa,g.yT+th/2+1,s.xb-s.xa,g.yB-g.yT-th-2);
+    // dipoles: aligned inside, random outside
+    const step=26;let n=0;for(let x=s.xa+step/2;x<s.xb;x+=step)for(let y=g.yT+th/2+step/2;y<g.yB-th/2-6;y+=step){n++;const inside=x>=s.inA&&x<=s.inB;
+      const a=inside?Math.PI/2:((Math.sin(n*12.9898)*43758.5453)%1)*Math.PI*2;const dx=Math.cos(a)*7,dy=Math.sin(a)*7;
+      c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.beginPath();c.ellipse(x,y,8,4,a,0,7);c.stroke();
+      c.fillStyle='rgba(21,101,192,.8)';c.beginPath();c.arc(x-dx*.6,y-dy*.6,2.2,0,7);c.fill();c.fillStyle='rgba(211,47,47,.8)';c.beginPath();c.arc(x+dx*.6,y+dy*.6,2.2,0,7);c.fill();}
+    c.restore();
+    if(s.sigB>0){const sp=Math.max(7,Math.min(400,SIGREF/s.sigB*22));for(let x=s.inA+sp/2;x<s.inB;x+=sp){sign(c,x,g.yT+th/2+8,false,3.5,'#6a1b9a',1.6);sign(c,x,g.yB-th/2-8,true,3.5,'#6a1b9a',1.6);}}
+    label(c,'K = '+s.K.toFixed(2).replace(/\.?0+$/,''),s.xb-6,g.yT-th/2-22,'#b26a00',14,'right',true);}
+  // field lines (uniform between plates, spacing shows E)
+  if(g.E>0){const sp=Math.max(7,Math.min(400,EREF/g.E*28));c.save();c.globalAlpha=.75;
+    for(let x=g.x0+sp/2;x<g.x1;x+=sp){c.strokeStyle='#ef6c00';c.lineWidth=1.3;c.beginPath();c.moveTo(x,g.yT+th/2+2);c.lineTo(x,g.yB-th/2-2);c.stroke();
+      arrow(c,x,(g.yT+g.yB)/2-6,x,(g.yT+g.yB)/2+6,'#ef6c00',1.3,8);}c.restore();}
+  // plates
+  c.save();c.fillStyle='#9aa3b5';c.fillRect(g.x0,g.yT-th/2,g.x1-g.x0,th);c.fillRect(g.x0,g.yB-th/2,g.x1-g.x0,th);c.restore();
+  for(const r of g.regions){if(r.sig<=0)continue;const sp=Math.max(6,Math.min(400,SIGREF/r.sig*22));
+    for(let x=r.xa+sp/2;x<r.xb;x+=sp){sign(c,x,g.yT-th/2-8,true,4.5);sign(c,x,g.yB+th/2+8,false,4.5);}}
+  // sparks
+  if(g.spark){c.save();c.strokeStyle='#7b1fa2';c.lineWidth=2.2;c.shadowColor='#ce93d8';c.shadowBlur=10;
+    for(let k=0;k<3;k++){let x=g.x0+(g.x1-g.x0)*Math.random(),y=g.yT+th/2;c.beginPath();c.moveTo(x,y);while(y<g.yB-th/2){y+=8+Math.random()*10;x+=(Math.random()-.5)*18;c.lineTo(x,Math.min(y,g.yB-th/2));}c.stroke();}c.restore();}
+}
+
+/* ---------- ① parallel plates ---------- */
+const P={A:100,d:1,V:100,conn:true,Qiso:0,pin:null,drag:false,geo:null};
+function pCalc(){const C=EPS0*P.A*1e-4/(P.d*1e-3);let Q,V;if(P.conn){V=P.V;Q=C*V;}else{Q=P.Qiso;V=Q/C;}const E=V/(P.d*1e-3);
+  return {C,Q,V,E,sig:Q/(P.A*1e-4),U:0.5*Q*V,u:0.5*EPS0*E*E};}
+function pGeo(){const side=Math.sqrt(P.A);const avail=W-260;const wpx=Math.max(80,avail*0.15+avail*0.75*side/20);const gk=(H*0.55)/10;
+  const cx=180+avail/2+40,cy=H*0.52,gpx=P.d*gk;return {x0:cx-wpx/2,x1:cx+wpx/2,yT:cy-gpx/2,yB:cy+gpx/2,gk,cy};}
+function pRead(){const r=pCalc();$('#p_V').disabled=!P.conn;
+  $('#p_read').innerHTML=table([['C','capacitance C = ε₀A/d',r.C,'F'],['Q','charge Q',r.Q,'C'],['V','voltage V',r.V,'V'],['E','field E = V/d',r.E,'V/m'],['U','energy U = ½CV²',r.U,'J']],P.pin)+
+   (r.E>3e6?'<div class="warn" style="margin-top:6px">E is above 3 MV/m: air breaks down and sparks jump the gap.</div>':'');}
+T.plates={enter(){$('#hint').textContent='Drag the top plate up or down to change d';pRead();},step(){},
+ draw(){ctx.clearRect(0,0,W,H);const r=pCalc(),g=pGeo();P.geo=g;
+  drawPlates({...g,E:r.E,regions:[{xa:g.x0,xb:g.x1,sig:r.sig}],conn:P.conn,vtxt:P.conn?P.V+' V':'',spark:r.E>3e6});
+  label(ctx,'+Q',g.x1+14,g.yT+5,'#d32f2f',16,'left',true);label(ctx,'−Q',g.x1+14,g.yB+5,'#1565c0',16,'left',true);
+  // d dimension
+  const xd=g.x1+60;ctx.save();ctx.strokeStyle='#5f6675';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(xd,g.yT);ctx.lineTo(xd,g.yB);ctx.moveTo(xd-6,g.yT);ctx.lineTo(xd+6,g.yT);ctx.moveTo(xd-6,g.yB);ctx.lineTo(xd+6,g.yB);ctx.stroke();ctx.restore();
+  label(ctx,'d = '+P.d.toFixed(1)+' mm',xd+10,(g.yT+g.yB)/2+5,'#1f2430',15);
+  label(ctx,'side = '+Math.sqrt(P.A).toFixed(1)+' cm  (A = '+P.A+' cm²)',(g.x0+g.x1)/2,g.yB+48,'#5f6675',14,'center');
+  label(ctx,'C = '+eng(r.C,'F')+'    Q = '+eng(r.Q,'C')+'    V = '+eng(r.V,'V')+'    E = '+eng(r.E,'V/m'),W/2,H-22,'#1a3a8f',17,'center',true);}};
+modeButtons('#p_mode',m=>{if(m==='iso'&&P.conn){P.Qiso=pCalc().Q;}P.conn=m==='conn';pRead();});
+slider('p_A',v=>{P.A=v;pRead();});slider('p_d',v=>{P.d=v;pRead();},v=>v.toFixed(1));slider('p_V',v=>{P.V=v;pRead();});
+$('#p_pin').onclick=()=>{P.pin=pCalc();pRead();};$('#p_unpin').onclick=()=>{P.pin=null;pRead();};
+
+/* ---------- ② combining capacitors ---------- */
+const SUBS='₀₁₂₃₄₅₆₇₈₉';
+const CC={topo:'slide',vals:[5,5,5,5,5],V:12,steps:0,tree:null};
+const TOPO={par:{n:3,f:L=>({t:'P',k:[L[0],L[1],L[2]]})},ser:{n:3,f:L=>({t:'S',k:[L[0],L[1],L[2]]})},
+ mixA:{n:3,f:L=>({t:'S',k:[{t:'P',k:[L[0],L[1]]},L[2]]})},mixB:{n:3,f:L=>({t:'P',k:[{t:'S',k:[L[0],L[1]]},L[2]]})},
+ slide:{n:5,f:L=>({t:'P',k:[{t:'S',k:[{t:'P',k:[L[0],L[1],L[2]]},L[3]]},L[4]]})}};
+function ceq(n){if(n.t==='C')return n.C;const v=n.k.map(ceq);return n.t==='P'?v.reduce((a,b)=>a+b,0):1/v.reduce((a,b)=>a+1/b,0);}
+function solve(n,V){n.V=V;n.Q=ceq(n)*V;if(n.t==='P')n.k.forEach(k=>solve(k,V));else if(n.t==='S')n.k.forEach(k=>solve(k,n.Q/ceq(k)));}
+function names(n){return n.t==='C'?n.name:n.k.map(names).join('');}
+function reduceOnce(n){ // replace the first group whose children are all single capacitors
+  if(n.t==='C')return {n,done:false};
+  if(n.k.every(k=>k.t==='C'))return {n:{t:'C',name:names(n),C:ceq(n),eq:true},done:true};
+  for(let i=0;i<n.k.length;i++){const r=reduceOnce(n.k[i]);if(r.done){n.k[i]=r.n;return {n,done:true};}}return {n,done:false};}
+function buildTree(){const t=TOPO[CC.topo];let tree=t.f(CC.vals.slice(0,t.n).map((c,i)=>({t:'C',name:String(i+1),C:c*1e-9})));
+  for(let s=0;s<CC.steps;s++){const r=reduceOnce(tree);if(!r.done){CC.steps=s;break;}tree=r.n;}CC.tree=tree;solve(tree,CC.V);cRead();}
+function leaves(n,out=[]){if(n.t==='C')out.push(n);else n.k.forEach(k=>leaves(k,out));return out;}
+function cSliders(){const n=TOPO[CC.topo].n;$('#c_sl').innerHTML=Array.from({length:n},(_,i)=>`<div class="row"><label>C${SUBS[i+1]} <b><span id="c_C${i}_v"></span> nF</b></label><input type="range" id="c_C${i}" min="1" max="20" step="0.5" value="${CC.vals[i]}"></div>`).join('');
+  for(let i=0;i<n;i++)slider('c_C'+i,v=>{CC.vals[i]=v;buildTree();},v=>v.toFixed(1));}
+function sub(name){return name==='eq'?'eq':[...name].map(d=>SUBS[+d]).join('');}
+function cRead(){const t=CC.tree,L=leaves(t),Ce=ceq(t);let h='<table class="comp"><tr><th>capacitor</th><th>C</th><th>V</th><th>Q</th><th>U</th></tr>';
+  for(const l of L)h+=`<tr><td>C${sub(l.name)}${l.eq?' (equiv.)':''}</td><td>${eng(l.C,'F')}</td><td>${eng(l.V,'V')}</td><td>${eng(l.Q,'C')}</td><td>${eng(.5*l.C*l.V*l.V,'J')}</td></tr>`;
+  h+=`<tr class="sum"><td>whole circuit</td><td>${eng(Ce,'F')}</td><td>${eng(CC.V,'V')}</td><td>${eng(Ce*CC.V,'C')}</td><td>${eng(.5*Ce*CC.V*CC.V,'J')}</td></tr></table>`;
+  $('#c_read').innerHTML=h+`<div class="note" style="margin:6px 0 0">Reduction step ${CC.steps}${L.length===1?' · fully reduced: C<sub>eq</sub> = '+eng(Ce,'F'):''}</div>`;}
+const CW=150,CH=112,GAP=30,BUS=26;
+function lay(n){if(n.t==='C'){n.w=CW;n.h=CH;}else if(n.t==='S'){n.k.forEach(lay);n.w=n.k.reduce((s,k)=>s+k.w,0)+GAP*(n.k.length-1);n.h=Math.max(...n.k.map(k=>k.h));}
+  else{n.k.forEach(lay);n.w=Math.max(...n.k.map(k=>k.w))+2*BUS;n.h=n.k.reduce((s,k)=>s+k.h,0);}}
+function place(n,x,y){n.x=x;n.y=y;const mid=y+n.h/2;if(n.t==='S'){let cx=x;for(const k of n.k){place(k,cx,mid-k.h/2);cx+=k.w+GAP;}}
+  else if(n.t==='P'){let cy=y;for(const k of n.k){place(k,x+(n.w-k.w)/2,cy);cy+=k.h;}}}
+function line(c,x0,y0,x1,y1){c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();}
+function capLabel(c,x,y,name,val,color){c.save();c.font='600 15px Segoe UI,Arial';const s1='C',s2=name==='eq'?'eq':name,s3=' = '+val;
+  const w1=c.measureText(s1).width;c.font='600 11px Segoe UI,Arial';const w2=c.measureText(s2).width;c.font='600 15px Segoe UI,Arial';const w3=c.measureText(s3).width;let x0=x-(w1+w2+w3)/2;
+  c.fillStyle=color;c.textAlign='left';c.fillText(s1,x0,y);c.font='600 11px Segoe UI,Arial';c.fillText(s2,x0+w1,y+4);c.font='600 15px Segoe UI,Arial';c.fillText(s3,x0+w1+w2,y);c.restore();}
+function drawNet(n){const c=ctx,mid=n.y+n.h/2;c.strokeStyle='#333';c.lineWidth=2;
+  if(n.t==='C'){const cx=n.x+n.w/2,col=n.eq?'#6a1b9a':'#1f2430';line(c,n.x,mid,cx-7,mid);line(c,cx+7,mid,n.x+n.w,mid);
+    c.save();c.strokeStyle=col;c.lineWidth=4;line(c,cx-7,mid-17,cx-7,mid+17);line(c,cx+7,mid-17,cx+7,mid+17);c.restore();
+    capLabel(c,cx,mid-26,n.name,eng(n.C,'F',3),col);label(c,'Q = '+eng(n.Q,'C'),cx,mid+35,'#d32f2f',13.5,'center',true);label(c,'V = '+eng(n.V,'V'),cx,mid+51,'#1565c0',13.5,'center',true);return;}
+  if(n.t==='S'){n.k.forEach(drawNet);for(let i=0;i+1<n.k.length;i++){const a=n.k[i],b=n.k[i+1];c.strokeStyle='#333';c.lineWidth=2;line(c,a.x+a.w,mid,b.x,mid);}return;}
+  const m0=n.k[0].y+n.k[0].h/2,m1=n.k[n.k.length-1].y+n.k[n.k.length-1].h/2;line(c,n.x,m0,n.x,m1);line(c,n.x+n.w,m0,n.x+n.w,m1);
+  for(const k of n.k){const km=k.y+k.h/2;c.strokeStyle='#333';c.lineWidth=2;line(c,n.x,km,k.x,km);line(c,k.x+k.w,km,n.x+n.w,km);drawNet(k);}}
+T.combine={enter(){$('#hint').textContent='Change the capacitors on the right · reduce the circuit one step at a time';},step(){},
+ draw(){ctx.clearRect(0,0,W,H);const t=CC.tree;lay(t);const bw=t.w+140,bh=t.h+150;const s=Math.min(1.25,(W-30)/bw,(H-60)/bh);
+  ctx.save();ctx.translate((W-bw*s)/2,(H-bh*s)/2+10);ctx.scale(s,s);place(t,70,20);drawNet(t);
+  const mid=t.y+t.h/2,xl=t.x-40,xr=t.x+t.w+40,yb=t.y+t.h+70,xm=t.x+t.w/2;ctx.strokeStyle='#333';ctx.lineWidth=2;
+  line(ctx,t.x,mid,xl,mid);line(ctx,xl,mid,xl,yb);line(ctx,xl,yb,xm-10,yb);line(ctx,xm+10,yb,xr,yb);line(ctx,xr,yb,xr,mid);line(ctx,xr,mid,t.x+t.w,mid);
+  ctx.lineWidth=3;line(ctx,xm-10,yb-18,xm-10,yb+18);ctx.lineWidth=6;line(ctx,xm+10,yb-9,xm+10,yb+9);
+  label(ctx,'+',xm-24,yb-14,'#d32f2f',16,'center',true);label(ctx,'−',xm+24,yb-14,'#1565c0',16,'center',true);
+  label(ctx,'battery '+CC.V+' V',xm,yb+40,'#1f2430',15,'center',true);ctx.restore();
+  label(ctx,'C_eq = '+eng(ceq(t),'F')+'     Q_total = '+eng(ceq(t)*CC.V,'C'),W/2,H-18,'#1a3a8f',17,'center',true);}};
+$$('#c_topo button').forEach(b=>b.onclick=()=>{$$('#c_topo button').forEach(o=>o.classList.toggle('on',o===b));CC.topo=b.dataset.t;CC.steps=0;if(CC.topo==='slide'){CC.vals=[5,5,5,5,5];setSlider('c_V',12);}cSliders();buildTree();});
+slider('c_V',v=>{CC.V=v;if(CC.tree){solve(CC.tree,v);cRead();}});
+$('#c_red').onclick=()=>{CC.steps++;buildTree();};$('#c_undo').onclick=()=>{CC.steps=Math.max(0,CC.steps-1);buildTree();};$('#c_reset').onclick=()=>{CC.steps=0;buildTree();};
+cSliders();buildTree();
+
+/* ---------- ③ energy stored ---------- */
+const EN={C:100e-6,V:4000,N:5,k:0,prog:0,run:false};
+function enRead(){const Q=EN.C*EN.V,dq=Q/EN.N,q=EN.k*dq,v=q/EN.C;let W=0;for(let j=0;j<EN.k;j++)W+=dq*(j*dq/EN.C);
+  $('#e_read').innerHTML=table([['q','charge moved so far q',q,'C'],['v','voltage now v = q/C',v,'V'],['W','work so far (staircase)',W,'J'],['h','½qv (exact, so far)',.5*q*v,'J'],['U','final U = ½CV²',.5*EN.C*EN.V*EN.V,'J']],null)+
+   (EN.k===EN.N?`<div class="note" style="margin:6px 0 0">Staircase total = ½QV × (1 − 1/N) = ${eng(W,'J')}: ${(100*(1-1/EN.N)).toFixed(0)}% of the exact ½QV.</div>`:'');
+  const d=1e-3,A=EN.C*d/EPS0,E=EN.V/d;$('#e_air').innerHTML=`As an air-filled parallel-plate capacitor with d = 1 mm, this would need plates of <b>${Number(A.toPrecision(3)).toLocaleString('en-US')} m²</b>${A>3000?' (about '+(A/7140).toFixed(1)+' soccer fields)':''}, and E = V/d = ${eng(E,'V/m')}${E>3e6?' would break the air down':''}. Real capacitors use thin dielectric films instead (tab ④).`;}
+T.energy={enter(){$('#hint').textContent='▶ charge it, or one step at a time';enRead();},
+ step(dt){if(!EN.run)return;EN.prog+=dt/Math.max(0.15,Math.min(0.7,7/EN.N));if(EN.prog>=1){EN.prog=0;EN.k++;enRead();if(EN.k>=EN.N)EN.run=false;}},
+ draw(){ctx.clearRect(0,0,W,H);const Q=EN.C*EN.V,dq=Q/EN.N;
+  // plates on the left
+  const x0=230,x1=Math.min(W*0.38,x0+260),yT=H*0.36,yB=H*0.64;const frac=EN.k/EN.N;
+  drawPlates({x0,x1,yT,yB,E:frac*EREF*1.2,regions:[{xa:x0,xb:x1,sig:frac*SIGREF*1.4}],conn:true,vtxt:EN.V+' V'});
+  label(ctx,'q = '+eng(EN.k*dq,'C'),(x0+x1)/2,yT-26,'#d32f2f',15,'center',true);
+  if(EN.run&&EN.k<EN.N){const p=EN.prog,xb=x0-110,pts=[[x0+20,yT],[xb,yT],[xb,yB],[x0+20,yB]];const L=[0,1,2].map(i=>Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]));const tot=L[0]+L[1]+L[2];let s=p*tot,i=0;while(i<2&&s>L[i]){s-=L[i];i++;}
+    const t=s/L[i],px=pts[i][0]+(pts[i+1][0]-pts[i][0])*t,py=pts[i][1]+(pts[i+1][1]-pts[i][1])*t;ctx.fillStyle='#1565c0';ctx.beginPath();ctx.arc(px,py,7,0,7);ctx.fill();label(ctx,'dq',px+10,py-8,'#1565c0',14,'left',true);}
+  // v–q graph on the right
+  const gL=Math.max(x1+90,W*0.45),gR=W-30,gT=60,gB=H-80,X=q=>gL+(gR-gL)*q/Q,Y=v=>gB-(gB-gT)*v/EN.V/1.1;
+  ctx.save();ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.strokeRect(gL,gT,gR-gL,gB-gT);ctx.restore();
+  for(let j=0;j<EN.k;j++){const h=j*dq/EN.C;ctx.fillStyle='rgba(239,108,0,.35)';ctx.strokeStyle='#ef6c00';ctx.lineWidth=1;ctx.fillRect(X(j*dq),Y(h),X((j+1)*dq)-X(j*dq),gB-Y(h));ctx.strokeRect(X(j*dq),Y(h),X((j+1)*dq)-X(j*dq),gB-Y(h));}
+  ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle='#1a3a8f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(Q),gB);ctx.lineTo(X(Q),Y(EN.V));ctx.stroke();ctx.restore();
+  ctx.strokeStyle='#d32f2f';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(Q),Y(EN.V));ctx.stroke();
+  const qn=EN.k*dq;ctx.fillStyle='#d32f2f';ctx.beginPath();ctx.arc(X(qn),Y(qn/EN.C),6,0,7);ctx.fill();
+  label(ctx,'v = q/C',X(Q*0.55)-10,Y(EN.V*0.55)-14,'#d32f2f',15,'right',true);
+  label(ctx,'area of triangle = ½QV = '+eng(.5*Q*EN.V,'J'),X(Q*0.62),Y(EN.V*0.22),'#1a3a8f',15,'left',true);
+  label(ctx,'charge moved, q',(gL+gR)/2,gB+30,'#444',14,'center');label(ctx,eng(Q,'C'),X(Q),gB+16,'#444',12,'center');label(ctx,'0',gL,gB+16,'#444',12,'center');
+  ctx.save();ctx.translate(gL-14,(gT+gB)/2);ctx.rotate(-Math.PI/2);label(ctx,'voltage across the capacitor, v',0,0,'#444',14,'center');ctx.restore();
+  label(ctx,EN.V+' V',gL-6,Y(EN.V)+4,'#444',12,'right');
+  label(ctx,'each orange bar = work for one packet: dW = v·dq',gL+8,gT-14,'#b25400',14,'left',true);}};
+const enReset=()=>{EN.k=0;EN.prog=0;EN.run=false;enRead();};
+slider('e_C',v=>{EN.C=v*1e-6;enReset();});slider('e_V',v=>{EN.V=v;enReset();});slider('e_N',v=>{EN.N=v;enReset();});
+$('#e_go').onclick=()=>{if(EN.k>=EN.N)enReset();EN.run=true;};$('#e_one').onclick=()=>{if(EN.k<EN.N){EN.run=false;EN.prog=0;EN.k++;enRead();}};$('#e_r').onclick=enReset;
+
+/* ---------- ④ dielectrics ---------- */
+const D={A:100,d:2.5,f:0,K:3.1,V:100,conn:true,Qiso:0,pin:null,drag:null,geo:null};
+function dCalc(){const C0=EPS0*D.A*1e-4/(D.d*1e-3),f=D.f/100,C=C0*((1-f)+f*D.K);let Q,V;if(D.conn){V=D.V;Q=C*V;}else{Q=D.Qiso;V=Q/C;}const E=V/(D.d*1e-3);
+  return {C0,C,Q,V,E,U:.5*Q*V,sigV:EPS0*E,sigD:D.K*EPS0*E,sigB:(D.K-1)*EPS0*E};}
+function dGeo(){const wpx=Math.min(W*0.5,520),cx=150+(W-150)*0.42,cy=H*0.48,gpx=Math.min(H*0.32,200);return {x0:cx-wpx/2,x1:cx+wpx/2,yT:cy-gpx/2,yB:cy+gpx/2,wpx};}
+function dRead(){const r=dCalc();$('#d_V').disabled=!D.conn;
+  $('#d_read').innerHTML=table([['C','capacitance C',r.C,'F'],['Q','free charge Q',r.Q,'C'],['V','voltage V',r.V,'V'],['E','field E = V/d',r.E,'V/m'],['U','energy U = ½QV',r.U,'J']],D.pin)+
+   `<div class="note" style="margin:6px 0 0">C = C₀[(1 − f) + fK] with C₀ = ${eng(r.C0,'F')}: the empty and filled parts are two capacitors in parallel.</div>`;}
+T.dielectric={enter(){$('#hint').textContent='Drag the orange slab in and out';dRead();},step(){},
+ draw(){ctx.clearRect(0,0,W,H);const r=dCalc(),g=dGeo();D.geo=g;const f=D.f/100,xs=g.x1-f*g.wpx;
+  drawPlates({...g,E:r.E,regions:[{xa:g.x0,xb:xs,sig:r.sigV},{xa:xs,xb:g.x1,sig:r.sigD}],slab:{xa:xs,xb:xs+g.wpx,inA:xs,inB:g.x1,K:D.K,sigB:f>0?r.sigB:0},conn:D.conn,vtxt:D.conn?D.V+' V':''});
+  label(ctx,'free charge on the plates (red +, blue −)',g.x0,g.yB+40,'#5f6675',13.5,'left');
+  if(f>0)label(ctx,'bound charge on the slab faces (purple)',g.x0,g.yB+60,'#6a1b9a',13.5,'left');
+  if(f>0&&f<1){label(ctx,'empty: C₀(1 − f)',(g.x0+xs)/2,g.yT-36,'#5f6675',13,'center');label(ctx,'filled: KC₀f',(xs+g.x1)/2,g.yT-36,'#b26a00',13,'center');}
+  label(ctx,'C = '+eng(r.C,'F')+'    Q = '+eng(r.Q,'C')+'    V = '+eng(r.V,'V')+'    E = '+eng(r.E,'V/m')+'    U = '+eng(r.U,'J'),W/2,H-22,'#1a3a8f',16,'center',true);}};
+modeButtons('#d_mode',m=>{if(m==='iso'&&D.conn){D.Qiso=dCalc().Q;}D.conn=m==='conn';dRead();});
+slider('d_f',v=>{D.f=v;dRead();});slider('d_K',v=>{D.K=v;$$('#d_mat button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.k-v)<1e-6));dRead();},v=>v.toFixed(2));slider('d_V',v=>{D.V=v;dRead();});
+$$('#d_mat button').forEach(b=>b.onclick=()=>setSlider('d_K',+b.dataset.k));
+$('#d_pin').onclick=()=>{D.pin=dCalc();dRead();};$('#d_unpin').onclick=()=>{D.pin=null;dRead();};
+$('#d_ex').onclick=()=>{D.pin=null;if(!D.conn)$$('#d_mode button')[0].click();setSlider('d_K',15);setSlider('d_f',50);setSlider('d_V',100);};
+
+/* ---------- dragging ---------- */
+cv._hover=(x,y)=>{if(tab==='plates'&&P.geo&&Math.abs(y-P.geo.yT)<12&&x>P.geo.x0&&x<P.geo.x1)return 'ns-resize';
+  if(tab==='dielectric'&&D.geo){const g=D.geo,xs=g.x1-D.f/100*g.wpx;if(x>xs&&x<xs+g.wpx&&y>g.yT&&y<g.yB)return 'ew-resize';}return null;};
+pointer(cv,{down:(x,y)=>{if(tab==='plates'&&P.geo&&Math.abs(y-P.geo.yT)<14&&x>P.geo.x0-10&&x<P.geo.x1+10){P.drag=true;return true;}
+   if(tab==='dielectric'&&D.geo){const g=D.geo,xs=g.x1-D.f/100*g.wpx;if(x>xs&&x<xs+g.wpx&&y>g.yT&&y<g.yB){D.drag={x0:x,f0:D.f};return true;}}return false;},
+ move:(x,y)=>{if(tab==='plates'&&P.drag){const g=P.geo,d=Math.max(0.5,Math.min(10,2*(g.cy-y)/g.gk));setSlider('p_d',Math.round(d*10)/10);}
+   if(tab==='dielectric'&&D.drag){const g=D.geo,f=Math.max(0,Math.min(100,D.drag.f0-(x-D.drag.x0)/g.wpx*100));setSlider('d_f',Math.round(f));}},
+ up:()=>{P.drag=false;D.drag=null;}});
+
+resize();
+setupTabs(['plates','combine','energy','dielectric'],n=>{tab=n;T[n].enter();});
+let last=performance.now();(function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;T[tab].step(dt);T[tab].draw();requestAnimationFrame(loop);})(last);
+</script>
+</body></html>

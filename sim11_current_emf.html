@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lecture 05 · Current, Resistance, and EMF</title>
+<style>:root{--navy:#1a3a8f;--pos:#d32f2f;--neg:#1565c0;--net:#2e7d32;--accent:#ef6c00;--ink:#1f2430;--muted:#5f6675;--line:#d9dde6;--bg:#f6f8fc}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:3px solid var(--navy);flex-wrap:wrap}
+header h1{font-size:22px;margin:0;color:var(--navy);font-weight:700}
+header .crumb{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:15px;padding:7px 14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;background:#fff}
+#stage canvas.main{display:block;width:100%;height:100%;touch-action:none}
+aside{width:370px;flex:none;padding:14px 16px 24px;border-left:1px solid var(--line);overflow:auto;background:var(--bg);font-size:15px;line-height:1.4}
+.panel{display:none}.panel.on{display:block}
+aside h2{font-size:17px;margin:4px 0 8px;color:var(--navy)}
+.row{margin:8px 0}
+.row label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.row label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--navy)}
+input[type=range]:disabled{opacity:.35}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btns button{font:inherit;font-size:14px;padding:6px 11px;border:1px solid #b9c0cf;background:#fff;border-radius:7px;cursor:pointer}
+.btns button:hover{border-color:var(--navy)}
+.btns button.on{background:#e3e9f8;border-color:var(--navy);color:var(--navy);font-weight:600}
+.readout{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px;font-variant-numeric:tabular-nums}
+.note{font-size:13.5px;color:var(--muted);margin:8px 0}
+.try{font-size:13.5px;background:#fff8e6;border-left:4px solid #f0b429;padding:7px 10px;margin:12px 0;border-radius:4px}
+.try b{color:#8a5a00}
+table.comp{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.comp th,table.comp td{padding:3px 4px;text-align:right;border-bottom:1px solid var(--line)}
+table.comp th{color:var(--muted);font-weight:600}
+table.comp td:first-child,table.comp th:first-child{text-align:left}
+table.comp tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
+td.up{color:#c62828;font-weight:600}td.dn{color:#1565c0;font-weight:600}
+.hint{position:absolute;left:14px;top:10px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.85);padding:3px 8px;border-radius:6px;pointer-events:none}
+.warn{color:#c62828;font-weight:600}
+</style></head>
+<body>
+<header>
+  <div><h1>Current, Resistance &amp; EMF</h1><div class="crumb">207106 · Lecture 05 · Current, Resistance, and EMF · Live simulation 11</div></div>
+  <nav class="tabs"><button data-tab="drift">① Drift velocity</button><button data-tab="resist">② Resistance</button><button data-tab="iv">③ Ohmic or not?</button><button data-tab="emf">④ EMF &amp; power</button><button data-tab="twobat">⑤ Two batteries</button></nav>
+</header>
+<main>
+  <div id="stage"><canvas class="main" id="cv"></canvas><div class="hint" id="hint"></div></div>
+  <aside>
+    <div class="panel" data-tab="drift">
+      <h2>Random motion + a small drift: v<sub>d</sub> = aτ</h2>
+      <div class="btns" id="d_sign"><button data-m="e" class="on">electrons (q &lt; 0)</button><button data-m="p">positive carriers</button></div>
+      <div class="row"><label>applied field E <b><span id="d_E_v"></span></b></label><input type="range" id="d_E" min="0" max="100" step="5" value="40"></div>
+      <div class="row"><label>mean free time τ <b><span id="d_tau_v"></span></b></label><input type="range" id="d_tau" min="0.05" max="0.6" step="0.05" value="0.25"></div>
+      <div class="row"><label>thermal speed <b><span id="d_vth_v"></span></b></label><input type="range" id="d_vth" min="20" max="300" step="10" value="160"></div>
+      <div class="btns"><button id="d_follow" class="on">follow one carrier</button><button id="d_reset">↺ restart</button></div>
+      <div class="readout" id="d_read"></div>
+      <div class="note">The animation is in model units, and the drift is hugely exaggerated so that you can see it. In copper the electrons move at about 10⁶ m/s between collisions, while the drift is about 10⁻⁴ m/s or less.</div>
+      <h2 style="margin-top:16px">Real wire: v<sub>d</sub> = I/(nqA)</h2>
+      <div class="btns" id="d_mat"><button data-m="cu" class="on">copper</button><button data-m="al">aluminum</button><button data-m="ag">silver</button></div>
+      <div class="row"><label>current I <b><span id="d_I_v"></span></b></label><input type="range" id="d_I" min="-3" max="1.3" step="0.01" value="-1.77"></div>
+      <div class="row"><label>wire radius r <b><span id="d_r_v"></span> mm</b></label><input type="range" id="d_r" min="0.1" max="3" step="0.05" value="0.9"></div>
+      <div class="btns"><button id="d_ex">slide example (17 mA, r = 900 µm)</button></div>
+      <div class="readout" id="d_real"></div>
+      <div class="try"><b>Try:</b> set E = 0: the carriers still move fast, but the average velocity is zero, so no current. Turn E on: every path bends the same way between collisions. Double τ and the measured drift doubles (v<sub>d</sub> = qEτ/m). Switch to positive carriers: they drift the other way, but the current <b>I</b> still points along <b>E</b>.</div>
+    </div>
+
+    <div class="panel" data-tab="resist">
+      <h2>R = ρL/A, and ρ depends on temperature</h2>
+      <div class="btns" id="r_shape"><button data-m="wire" class="on">uniform wire</button><button data-m="cone">tapered probe (cone)</button></div>
+      <div class="btns" id="r_mat"></div>
+      <div id="r_wire">
+        <div class="row"><label>length L <b><span id="r_L_v"></span> m</b></label><input type="range" id="r_L" min="0.1" max="20" step="0.1" value="2"></div>
+        <div class="row"><label>diameter <b><span id="r_D_v"></span> mm</b></label><input type="range" id="r_D" min="0.1" max="3" step="0.05" value="0.5"></div>
+        <div class="row"><label>temperature T <b><span id="r_T_v"></span> °C</b></label><input type="range" id="r_T" min="-50" max="400" step="5" value="20"></div>
+        <div class="row"><label>applied voltage V <b><span id="r_V_v"></span> V</b></label><input type="range" id="r_V" min="0" max="12" step="0.1" value="1.5"></div>
+        <div class="btns"><button id="r_pin">📌 pin these values</button><button id="r_unpin">clear pin</button></div>
+      </div>
+      <div id="r_cone" style="display:none">
+        <div class="row"><label>length L <b><span id="r_cL_v"></span> mm</b></label><input type="range" id="r_cL" min="0.5" max="10" step="0.1" value="2"></div>
+        <div class="row"><label>wide-end radius r₁ <b><span id="r_r1_v"></span> mm</b></label><input type="range" id="r_r1" min="0.05" max="1" step="0.01" value="0.37"></div>
+        <div class="row"><label>tip radius r₂ <b><span id="r_r2_v"></span> µm</b></label><input type="range" id="r_r2" min="0.5" max="300" step="0.1" value="1.2"></div>
+        <div class="btns"><button id="r_ex">slide example (W, 2.0 mm, 0.37 mm → 1.2 µm)</button></div>
+      </div>
+      <div class="readout" id="r_read"></div>
+      <div class="try" id="r_try1"><b>Try:</b> pin the values, then double L: R doubles. Double the diameter instead: A grows 4×, so R drops to ¼. Heat copper from 20 °C to 120 °C: R rises by about 43% (α = 4.3×10⁻³ K⁻¹). Manganin hardly changes: that is why precision resistors use it. Watch that E = ρJ holds at every setting.</div>
+      <div class="try" id="r_try2" style="display:none"><b>Try:</b> load the slide example. The shading shows dR = ρdx/A(x): almost all of the resistance sits in a tiny stretch next to the sharp tip (for the slide example, half of R is in the last 0.3% of the length). Compare with the "if it were a uniform cylinder" lines: R = ρL/(πr₁r₂) lies between the two uniform-cylinder values.</div>
+    </div>
+
+    <div class="panel" data-tab="iv">
+      <h2>Ohmic means the I–V graph is a straight line through the origin</h2>
+      <div class="btns" id="i_dev"><button data-m="res" class="on">3.0 Ω resistor</button><button data-m="diode">silicon diode</button><button data-m="bulb">12 V light bulb</button></div>
+      <div class="row"><label>applied voltage V <b><span id="i_V_v"></span> V</b></label><input type="range" id="i_V" min="-1" max="1" step="0.01" value="0.5"></div>
+      <div class="btns"><button id="i_sweep">▶ sweep V</button><button id="i_ghost">compare all three</button></div>
+      <div class="readout" id="i_read"></div>
+      <div class="note" id="i_note"></div>
+      <div class="try"><b>Try:</b> for the resistor, V/I is the same at every point. For the diode, almost no current flows until about 0.6 V, then the current shoots up; in reverse it blocks. For the bulb, V/I grows about tenfold from cold to fully lit: the filament heats up and ρ rises. "Ohmic" is a property of the material and conditions, not of Ohm's equation: V = IR <i>defines</i> R for any device.</div>
+    </div>
+
+    <div class="panel" data-tab="emf">
+      <h2>Real source: I = ε/(R + r), V<sub>ab</sub> = ε − Ir</h2>
+      <div class="row"><label>emf ε <b><span id="e_eps_v"></span> V</b></label><input type="range" id="e_eps" min="1" max="24" step="0.5" value="12"></div>
+      <div class="row"><label>internal resistance r <b><span id="e_r_v"></span> Ω</b></label><input type="range" id="e_r" min="0" max="6" step="0.1" value="2"></div>
+      <div class="row"><label>load resistance R <b><span id="e_R_v"></span> Ω</b></label><input type="range" id="e_R" min="0" max="30" step="0.1" value="4"></div>
+      <div class="btns"><button id="e_match">set R = r</button><button id="e_open">open circuit</button><button id="e_short">short circuit (R = 0)</button></div>
+      <div class="readout" id="e_read"></div>
+      <div class="try"><b>Try:</b> open the circuit: I = 0 and the terminal voltage equals ε. Lower R: I grows, V<sub>ab</sub> falls and more of the chemical power is wasted inside the battery. Press <b>set R = r</b>: the load gets the most power it can, ε²/(4r), but the efficiency is only 50%. Large R gives high efficiency but little power. Short circuit: all the power heats the battery.</div>
+    </div>
+
+    <div class="panel" data-tab="twobat">
+      <h2>Two batteries: which one wins?</h2>
+      <div class="btns" id="t_or"><button data-m="opp" class="on">opposing (jump-start / charging)</button><button data-m="aid">aiding (in series)</button></div>
+      <div class="row"><label>ε₁ (top battery) <b><span id="t_e1_v"></span> V</b></label><input type="range" id="t_e1" min="0" max="24" step="0.5" value="12"></div>
+      <div class="row"><label>r₁ <b><span id="t_r1_v"></span> Ω</b></label><input type="range" id="t_r1" min="0" max="8" step="0.5" value="2"></div>
+      <div class="row"><label>ε₂ (bottom battery) <b><span id="t_e2_v"></span> V</b></label><input type="range" id="t_e2" min="0" max="24" step="0.5" value="4"></div>
+      <div class="row"><label>r₂ <b><span id="t_r2_v"></span> Ω</b></label><input type="range" id="t_r2" min="0" max="8" step="0.5" value="4"></div>
+      <div class="btns"><button id="t_ex">slide example (12 V, 2 Ω · 4 V, 4 Ω · 3 Ω, 7 Ω)</button></div>
+      <div class="readout" id="t_read"></div>
+      <div class="try"><b>Try:</b> the slide example gives I = (12 − 4)/16 = 0.50 A counterclockwise. The 12 V battery's terminal voltage falls to 11 V, while the 4 V battery's rises to 6 V: it is being charged. Raise ε₂ above ε₁ and the current reverses. Switch to <b>aiding</b>: the emfs add, and both batteries discharge.</div>
+    </div>
+  </aside>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PRE=[[1e-12,'p'],[1e-9,'n'],[1e-6,'µ'],[1e-3,'m'],[1,''],[1e3,'k'],[1e6,'M']];
+function eng(v,unit,d=3){if(!isFinite(v))return '∞';if(Math.abs(v)<1e-15)return '0 '+unit;const a=Math.abs(v);let p=PRE[0];for(const q of PRE)if(a>=q[0]*0.9995)p=q;
+  return Number((v/p[0]).toPrecision(d)).toLocaleString('en-US')+' '+p[1]+unit;}
+function ratioCell(v,p){if(!p||!isFinite(v/p))return '<td>—</td>';const r=v/p;const cls=r>1.005?'up':r<0.995?'dn':'';return `<td class="${cls}">${r.toFixed(2)}×</td>`;}
+function table(rows,pin){let h='<table class="comp"><tr><th>quantity</th><th>now</th>'+(pin?'<th>pinned</th><th>now ÷ pinned</th>':'')+'</tr>';
+  for(const [k,l,v,u] of rows)h+=`<tr><td>${l}</td><td>${eng(v,u)}</td>`+(pin?`<td>${eng(pin[k],u)}</td>${ratioCell(v,pin[k])}`:'')+'</tr>';return h+'</table>';}
+function arrow(c,x0,y0,x1,y1,color,w=2,head=9){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<1)return;const ux=dx/L,uy=dy/L,h=Math.min(head,L*0.6);
+  c.save();c.strokeStyle=color;c.fillStyle=color;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1-ux*h*0.8,y1-uy*h*0.8);c.stroke();
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-ux*h-uy*h*0.45,y1-uy*h+ux*h*0.45);c.lineTo(x1-ux*h+uy*h*0.45,y1-uy*h-ux*h*0.45);c.closePath();c.fill();c.restore();}
+function label(c,t,x,y,color='#1f2430',size=15,align='left',bold=false){c.save();c.font=(bold?'600 ':'')+size+'px Segoe UI,Arial';c.textAlign=align;c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(t,x,y);c.fillStyle=color;c.fillText(t,x,y);c.restore();}
+function sign(c,x,y,pos,r=5,color=null,w=2){c.save();c.strokeStyle=color||(pos?'#d32f2f':'#1565c0');c.lineWidth=w;c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);if(pos){c.moveTo(x,y-r);c.lineTo(x,y+r);}c.stroke();c.restore();}
+function setupTabs(tabs,onSwitch){const go=n=>{if(!tabs.includes(n))n=tabs[0];$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));$$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.tab===n));history.replaceState(null,'','#'+n);onSwitch(n);};
+  $$('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));go(location.hash.slice(1));}
+function slider(id,fn,f=v=>v){const el=document.getElementById(id),out=document.getElementById(id+'_v');const up=()=>{const v=+el.value;if(out)out.textContent=f(v);fn(v);};el.addEventListener('input',up);up();el._up=up;return el;}
+function setSlider(id,v){const el=document.getElementById(id);el.value=v;el._up();}
+function pointer(cv,{down,move,up}){let active=false;const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  cv.addEventListener('pointerdown',e=>{if(down&&down(...pos(e))!==false){active=true;cv.setPointerCapture(e.pointerId);}});
+  cv.addEventListener('pointermove',e=>{const p=pos(e);if(active)move&&move(...p);else if(cv._hover)cv.style.cursor=cv._hover(...p)||'default';});
+  cv.addEventListener('pointerup',e=>{if(active){active=false;up&&up(...pos(e));}});}
+function modeButtons(sel,fn){$$(sel+' button').forEach(b=>b.onclick=()=>{$$(sel+' button').forEach(o=>o.classList.toggle('on',o===b));fn(b.dataset.m);});}
+</script>
+<script>
+const cv=$('#cv'),ctx=cv.getContext('2d');let tab='drift';let W=0,H=0;
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;}
+window.addEventListener('resize',resize);
+const T={};const QE=1.602e-19;
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function sci(v,unit,d=2){if(v===0)return '0 '+unit;const e=Math.floor(Math.log10(Math.abs(v))),m=v/10**e;if(e>=-2&&e<=3)return Number(v.toPrecision(d+1)).toLocaleString('en-US')+' '+unit;
+  return m.toFixed(d)+'×10'+String(e).split('').map(c=>SUP[c]).join('')+' '+unit;}
+function hint(t){$('#hint').textContent=t;$('#hint').style.display=t?'block':'none';}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+/* circuit symbols along a horizontal or vertical segment from (x0,y0) to (x1,y1) */
+function zig(c,x0,y0,x1,y1,color='#c2185b',n=6,amp=7){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy,py=ux;
+  c.save();c.strokeStyle=color;c.lineWidth=2.2;c.lineJoin='round';c.beginPath();c.moveTo(x0,y0);
+  for(let i=1;i<=2*n;i++){const t=i/(2*n+1),s=(i%2?1:-1)*amp;c.lineTo(x0+dx*t+px*s,y0+dy*t+py*s);}c.lineTo(x1,y1);c.stroke();c.restore();}
+// battery: plus plate (long) first along direction, i.e. at the (x0,y0) side if plusFirst
+function batt(c,xm,ym,ux,uy,plusFirst){const px=-uy,py=ux,g=5;c.save();c.lineCap='butt';
+  const a=plusFirst?-1:1;// long plate on side a*(-u)
+  const xl=xm-ux*g*(plusFirst?1:-1),yl=ym-uy*g*(plusFirst?1:-1),xs=xm+ux*g*(plusFirst?1:-1),ys=ym+uy*g*(plusFirst?1:-1);
+  c.fillStyle='#fff';c.fillRect(xm-Math.abs(ux)*10-Math.abs(px)*2,ym-Math.abs(uy)*10-Math.abs(py)*2,Math.abs(ux)*20+Math.abs(px)*4,Math.abs(uy)*20+Math.abs(py)*4);
+  c.strokeStyle='#1f2430';c.lineWidth=2.5;c.beginPath();c.moveTo(xl+px*16,yl+py*16);c.lineTo(xl-px*16,yl-py*16);c.stroke();
+  c.lineWidth=5;c.beginPath();c.moveTo(xs+px*8,ys+py*8);c.lineTo(xs-px*8,ys-py*8);c.stroke();
+  const ox=-ux*(plusFirst?1:-1),oy=-uy*(plusFirst?1:-1);sign(c,xl+ox*10+px*14,yl+oy*10+py*14,true,4,'#d32f2f');sign(c,xs-ox*10+px*14,ys-oy*10+py*14,false,4,'#1565c0');c.restore();}
+/* path helper for moving current dots */
+function mkPath(pts){const seg=[];let L=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a,b,l,s0:L});L+=l;}return {seg,L};}
+function at(P,s){s=((s%P.L)+P.L)%P.L;for(const g of P.seg)if(s<=g.s0+g.l){const t=(s-g.s0)/g.l;return [g.a[0]+(g.b[0]-g.a[0])*t,g.a[1]+(g.b[1]-g.a[1])*t];}return P.seg[0].a;}
+function dots(c,P,phase,gap=26,color='#ef6c00'){c.save();c.fillStyle=color;for(let s=0;s<P.L;s+=gap){const [x,y]=at(P,s+phase);c.beginPath();c.arc(x,y,3.2,0,7);c.fill();}c.restore();}
+function wire(c,pts,close=true){c.save();c.strokeStyle='#333';c.lineWidth=2;c.beginPath();c.moveTo(...pts[0]);for(const p of pts.slice(1))c.lineTo(...p);if(close)c.closePath();c.stroke();c.restore();}
+function axes(c,x0,y0,w,h,xl,yl){c.save();c.strokeStyle='#888';c.lineWidth=1.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+w,y0);c.moveTo(x0,y0);c.lineTo(x0,y0-h);c.stroke();
+  label(c,xl,x0+w,y0+18,'#5f6675',13,'right');label(c,yl,x0+4,y0-h-6,'#5f6675',13,'left');c.restore();}
+
+/* ================= ① drift ================= */
+const D={sgn:-1,E:40,tau:0.25,vth:160,follow:true,ps:[],trail:[],vxAvg:0,cross:0,tAcc:0,Iavg:0,mat:'cu',I:0.017,r:0.9};
+const NMAT={cu:{n:8.49e28,name:'copper'},al:{n:18.1e28,name:'aluminum'},ag:{n:5.86e28,name:'silver'}};
+function dBox(){const x0=30,x1=W-30,y0=100,y1=Math.max(y0+200,H-100);return {x0,x1,y0,y1};}
+function dReset(){const b=dBox();D.ps=[];for(let i=0;i<70;i++){const th=Math.random()*6.283;D.ps.push({x:b.x0+Math.random()*(b.x1-b.x0),y:b.y0+12+Math.random()*(b.y1-b.y0-24),vx:D.vth*Math.cos(th),vy:D.vth*Math.sin(th)});}
+  D.trail=[];D.vxAvg=0;D.cross=0;D.tAcc=0;D.Iavg=0;}
+T.drift={enter(){hint('Each dot is a charge carrier. Each kink in the green path is a collision with a lattice ion (orange ring = collision).');if(!D.ps.length)dReset();},
+ step(dt){const b=dBox();const a=D.sgn*D.E*6;const mid=(b.x0+b.x1)/2;let sx=0,net=0;const sub=4,h=dt/sub;
+  for(let k=0;k<sub;k++)for(const p of D.ps){p.vx+=a*h;const ox=p.x;p.x+=p.vx*h;p.y+=p.vy*h;
+    if(p.y<b.y0+8){p.y=b.y0+8;p.vy=Math.abs(p.vy);}if(p.y>b.y1-8){p.y=b.y1-8;p.vy=-Math.abs(p.vy);}
+    if(ox<mid&&p.x>=mid)net+=D.sgn;else if(ox>=mid&&p.x<mid)net-=D.sgn;
+    const L=b.x1-b.x0;if(p.x<b.x0)p.x+=L;if(p.x>b.x1)p.x-=L;
+    if(Math.random()<h/D.tau){const th=Math.random()*6.283,s=D.vth*(0.6+0.8*Math.random());p.vx=s*Math.cos(th);p.vy=s*Math.sin(th);p.hit=0.25;}
+    if(p.hit)p.hit=Math.max(0,p.hit-h);}
+  for(const p of D.ps)sx+=p.vx;D.vxAvg+= (sx/D.ps.length-D.vxAvg)*Math.min(1,dt/2.5);
+  D.tAcc+=dt;D.Iavg+=(net/Math.max(dt,1e-3)-D.Iavg)*Math.min(1,dt/3);
+  if(D.follow){const p=D.ps[0];const last=D.trail[D.trail.length-1];if(last&&Math.abs(last[0]-p.x)>100)D.trail.push(null);D.trail.push([p.x,p.y]);if(D.trail.length>600)D.trail.shift();}
+  dRead();},
+ draw(){const c=ctx,b=dBox();c.clearRect(0,0,W,H);
+  c.save();rr(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,14);c.fillStyle='#fdf6e8';c.fill();c.strokeStyle='#c9a86a';c.lineWidth=2;c.stroke();c.restore();
+  const gx=70,gy=60;for(let x=b.x0+gx/2;x<b.x1;x+=gx)for(let y=b.y0+gy/2;y<b.y1-10;y+=gy){c.beginPath();c.arc(x,y,9,0,7);c.fillStyle='#ffd7d2';c.fill();c.strokeStyle='#e57373';c.stroke();sign(c,x,y,true,4,'#d32f2f',1.5);}
+  const mid=(b.x0+b.x1)/2;c.save();c.setLineDash([6,5]);c.strokeStyle='#1a3a8f';c.beginPath();c.moveTo(mid,b.y0-8);c.lineTo(mid,b.y1+8);c.stroke();c.restore();
+  label(c,'counting plane',mid,b.y1+24,'#1a3a8f',13,'center');
+  if(D.follow&&D.trail.length>1){c.save();c.strokeStyle='rgba(46,125,50,.85)';c.lineWidth=1.8;c.beginPath();let pen=false;for(const q of D.trail){if(!q){pen=false;continue;}if(pen)c.lineTo(...q);else{c.moveTo(...q);pen=true;}}c.stroke();c.restore();}
+  D.ps.forEach((p,i)=>{c.beginPath();c.arc(p.x,p.y,i===0&&D.follow?6:4.2,0,7);c.fillStyle=D.sgn<0?'#1565c0':'#d32f2f';if(i===0&&D.follow)c.fillStyle='#2e7d32';c.fill();
+    if(p.hit){c.strokeStyle='rgba(255,152,0,'+p.hit*4+')';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,9,0,7);c.stroke();}});
+  const y=b.y0-28;if(D.E>0){arrow(c,b.x0+20,y,b.x0+20+60+D.E*1.5,y,'#c62828',3);label(c,'E',b.x0+28+60+D.E*1.5,y+5,'#c62828',16,'left',true);
+    arrow(c,b.x1-260,y,b.x1-150,y,'#ef6c00',4);label(c,'I (conventional)',b.x1-142,y+5,'#ef6c00',14,'left',true);} else label(c,'E = 0',b.x0+20,y+5,'#c62828',16,'left',true);
+  const yy=b.y1+50,ax=(b.x0+b.x1)/2;label(c,'measured average drift of the carriers:',b.x0+10,yy+5,'#5f6675',14);
+  if(Math.abs(D.vxAvg)>2)arrow(c,ax,yy,ax+D.vxAvg*1.5,yy,D.sgn<0?'#1565c0':'#d32f2f',4);else label(c,'≈ 0',ax,yy+5,'#5f6675',14);
+ }};
+function dRead(){const a=D.sgn*D.E*6,pred=a*D.tau;
+  $('#d_read').innerHTML=`acceleration between collisions a = qE/m = ${a.toFixed(0)} u/s²<br>predicted v<sub>d</sub> = aτ = <b>${pred.toFixed(1)}</b> u/s<br>measured ⟨v<sub>x</sub>⟩ = <b>${D.vxAvg.toFixed(1)}</b> u/s (time average)<br>thermal speed / drift = ${Math.abs(pred)>0.5?(D.vth/Math.abs(pred)).toFixed(1):'∞'}<br>net charge through the plane, left → right: <b>${D.Iavg>=0?'+':''}${D.Iavg.toFixed(1)} e</b> per second, so I points <b>${Math.abs(D.Iavg)<0.4?'—':D.Iavg>0?'→ (along E)':'←'}</b>`;}
+function dRealRead(){const m=NMAT[D.mat],A=Math.PI*(D.r*1e-3)**2,J=D.I/A,vd=D.I/(m.n*QE*A),t=1/vd;
+  const tt=t>86400*2?(t/86400).toFixed(1)+' days':t>7200?(t/3600).toFixed(1)+' h':t>120?(t/60).toFixed(1)+' min':t.toFixed(1)+' s';
+  $('#d_real').innerHTML=`n (${m.name}) = ${sci(m.n,'m⁻³')}<br>A = πr² = ${sci(A,'m²')}<br>J = I/A = ${sci(J,'A/m²')}<br>v<sub>d</sub> = I/(neA) = <b>${sci(vd,'m/s')}</b><br>time for one electron to drift 1 m: <b>${tt}</b><br>a field change crosses 1 m in about 5 ns`;}
+
+/* ================= ② resistance ================= */
+const MATS={ag:['silver',1.62e-8,4.1e-3],cu:['copper',1.69e-8,4.3e-3],al:['aluminum',2.75e-8,4.4e-3],w:['tungsten',5.25e-8,4.5e-3],fe:['iron',9.68e-8,6.5e-3],mn:['manganin',4.82e-8,0.002e-3]};
+const R={shape:'wire',mat:'cu',L:2,D:0.5,T:20,V:1.5,pin:null,cL:2,r1:0.37,r2:1.2};
+$('#r_mat').innerHTML=Object.entries(MATS).map(([k,v])=>`<button data-m="${k}"${k==='cu'?' class="on"':''}>${v[0]}</button>`).join('');
+function rCalc(){const [nm,r0,al]=MATS[R.mat];const rho=r0*(1+al*(R.T-20));const A=Math.PI*(R.D*1e-3/2)**2;const Rw=rho*R.L/A;const I=R.V/Rw,J=I/A,E=R.V/R.L;return {nm,rho,A,R:Rw,I,J,E,P:R.V*I};}
+function cCalc(){const rho=MATS[R.mat][1],L=R.cL*1e-3,r1=R.r1*1e-3,r2=R.r2*1e-6;const Rc=rho*L/(Math.PI*r1*r2);
+  let Rn=0;const N=4000;for(let i=0;i<N;i++){const x=(i+0.5)/N*L,r=r1+(r2-r1)*x/L;Rn+=rho*(L/N)/(Math.PI*r*r);}return {rho,L,r1,r2,R:Rc,Rn,R1:rho*L/(Math.PI*r1*r1),R2:rho*L/(Math.PI*r2*r2)};}
+function rRead(){if(R.shape==='wire'){const r=rCalc();const rows=[['R','resistance R = ρL/A',r.R,'Ω'],['I','current I = V/R',r.I,'A'],['J','current density J = I/A',r.J,'A/m²'],['E','field E = V/L',r.E,'V/m'],['P','power P = VI',r.P,'W']];
+    $('#r_read').innerHTML=`ρ(${R.T} °C) = ρ₀[1 + α(T − 20 °C)] = <b>${sci(r.rho,'Ω·m',3)}</b><br>`+table(rows,R.pin)+`<div class="note" style="margin:4px 0 0">check: ρJ = ${sci(r.rho*r.J,'V/m',3)} = E ✓</div>`;}
+  else{const c=cCalc();$('#r_read').innerHTML=`ρ (${MATS[R.mat][0]}, 20 °C) = ${sci(c.rho,'Ω·m',3)}<br>R = ρL/(πr₁r₂) = <b>${sci(c.R,'Ω',3)}</b><br>numerical sum of ρdx/A(x): ${sci(c.Rn,'Ω',3)}<br>if it were a uniform cylinder of radius r₁: ${sci(c.R1,'Ω',2)}<br>if it were a uniform cylinder of radius r₂: ${sci(c.R2,'Ω',2)}`;}}
+T.resist={enter(){hint('');},step(){},
+ draw(){const c=ctx;c.clearRect(0,0,W,H);if(R.shape==='wire')drawWire(c);else drawCone(c);}};
+function drawWire(c){const r=rCalc();const x0=60,maxL=W-180,len=80+(maxL-80)*Math.sqrt(R.L/20),th=16+R.D/3*170,cy=H*0.34,x1=x0+len;
+  const g=c.createLinearGradient(0,cy-th/2,0,cy+th/2);const heat=Math.min(1,Math.max(0,(R.T-20)/380));
+  g.addColorStop(0,`rgb(${200+55*heat},${200-60*heat},${190-120*heat})`);g.addColorStop(0.5,`rgb(${240},${230-80*heat},${215-150*heat})`);g.addColorStop(1,`rgb(${170+60*heat},${160-60*heat},${150-100*heat})`);
+  c.save();rr(c,x0,cy-th/2,len,th,Math.min(th/2,10));c.fillStyle=g;c.fill();c.strokeStyle='#8d6e63';c.lineWidth=1.5;c.stroke();c.restore();
+  const n=Math.max(2,Math.round(len/90));const eL=Math.min(70,20+r.E*8);for(let i=0;i<n;i++){const x=x0+(i+0.5)*len/n-eL/2;arrow(c,x,cy-th/2-18,x+eL,cy-th/2-18,'#c62828',2.2);}
+  label(c,'E',x0+len/(2*n)+eL/2+6,cy-th/2-13,'#c62828',15,'left',true);
+  const jL=Math.min(90,10+Math.log10(1+r.J/1e4)*18);arrow(c,(x0+x1)/2-jL/2,cy,(x0+x1)/2+jL/2,cy,'#1a3a8f',3.5);label(c,'J',(x0+x1)/2+jL/2+6,cy+5,'#1a3a8f',15,'left',true);
+  c.save();c.strokeStyle='#333';c.lineWidth=2;c.beginPath();c.moveTo(x0,cy);c.lineTo(x0-25,cy);c.lineTo(x0-25,cy+th/2+90);c.lineTo((x0+x1)/2-12,cy+th/2+90);c.moveTo((x0+x1)/2+12,cy+th/2+90);c.lineTo(x1+25,cy+th/2+90);c.lineTo(x1+25,cy);c.lineTo(x1,cy);c.stroke();c.restore();
+  batt(c,(x0+x1)/2,cy+th/2+90,1,0,true);label(c,R.V.toFixed(1)+' V',(x0+x1)/2,cy+th/2+125,'#1f2430',15,'center',true);
+  c.save();c.strokeStyle='#5f6675';c.beginPath();c.moveTo(x0,cy+th/2+20);c.lineTo(x1,cy+th/2+20);c.stroke();c.restore();
+  label(c,'L = '+R.L.toFixed(1)+' m (drawn to a compressed scale)',(x0+x1)/2,cy+th/2+38,'#5f6675',13,'center');
+  label(c,'diameter '+R.D.toFixed(2)+' mm',x1+34,cy+5,'#5f6675',13,'left');
+  label(c,r.nm+' at '+R.T+' °C',x0,cy-th/2-50,'#1f2430',16,'left',true);
+  label(c,'R = '+sci(r.R,'Ω',3)+'     I = '+sci(r.I,'A',3)+'     J = '+sci(r.J,'A/m²',3),x0,Math.min(H-40,cy+th/2+180),'#1a3a8f',20,'left',true);}
+function drawCone(c){const k=cCalc();const x0=70,x1=W-90,cy=H*0.40,R1=Math.min(150,H*0.25),R2=Math.max(1.5,R1*k.r2/k.r1);const N=120;
+  const dRs=[];let mx=0,mn=Infinity;for(let i=0;i<N;i++){const t=(i+0.5)/N,r=k.r1+(k.r2-k.r1)*t;const d=1/(r*r);dRs.push(d);mx=Math.max(mx,d);mn=Math.min(mn,d);}const lr=Math.log(mx/mn)||1;
+  let cum=0;const tot=dRs.reduce((a,b)=>a+b,0);let x95=null;
+  for(let i=0;i<N;i++){const xa=x0+(x1-x0)*i/N,xb=x0+(x1-x0)*(i+1)/N,ra=R1+(R2-R1)*i/N,rb=R1+(R2-R1)*(i+1)/N;const f=Math.log(dRs[i]/mn)/lr;
+    c.fillStyle=`rgb(${Math.round(200+55*f)},${Math.round(215-160*f)},${Math.round(225-190*f)})`;c.beginPath();c.moveTo(xa,cy-ra);c.lineTo(xb,cy-rb);c.lineTo(xb,cy+rb);c.lineTo(xa,cy+ra);c.closePath();c.fill();
+    cum+=dRs[i];if(x95===null&&cum>0.5*tot)x95=xb;}
+  c.save();c.strokeStyle='#546e7a';c.lineWidth=1.5;c.beginPath();c.moveTo(x0,cy-R1);c.lineTo(x1,cy-R2);c.lineTo(x1,cy+R2);c.lineTo(x0,cy+R1);c.closePath();c.stroke();c.restore();
+  c.save();c.setLineDash([5,4]);c.strokeStyle='#1a3a8f';c.beginPath();c.moveTo(x95,cy-R1-20);c.lineTo(x95,cy+R1+20);c.stroke();c.restore();
+  label(c,'half of R lies to the right of this line',x95-6,cy+R1+38,'#1a3a8f',13,x95>W*0.6?'right':'left');
+  label(c,'2r₁ = '+(2*R.r1).toFixed(2)+' mm',x0-6,cy-R1-10,'#5f6675',13,'left');label(c,'2r₂ = '+(2*R.r2).toFixed(1)+' µm',x1+6,cy+5,'#5f6675',13,'left');
+  label(c,'L = '+R.cL.toFixed(1)+' mm',(x0+x1)/2,cy+R1+60,'#5f6675',13,'center');
+  label(c,'shading (log scale): resistance per unit length, dR/dx = ρ/(πr²), grows '+sci(mx/mn,'×',2)+' from the wide end to the tip',x0,H-70,'#5f6675',14);
+  label(c,'R = ρL/(πr₁r₂) = '+sci(k.R,'Ω',3),x0,H-40,'#1a3a8f',18,'left',true);}
+
+/* ================= ③ I–V ================= */
+const IV={dev:'res',V:0.5,sweep:false,dir:1,ghost:false};
+const BULB={R0:2.0,al:4.5e-3,K:6/(2737**4-293**4)};
+function bulbT(V){if(Math.abs(V)<1e-9)return 20;let lo=20,hi=4000;for(let i=0;i<60;i++){const m=(lo+hi)/2,Rm=BULB.R0*(1+BULB.al*(m-20)),f=V*V/Rm-BULB.K*((m+273)**4-293**4);if(f>0)lo=m;else hi=m;}return (lo+hi)/2;}
+const DEV={res:{rng:[-1,1],Imax:0.4,I:V=>V/3},
+  diode:{rng:[-1,1],Imax:0.4,I:V=>1e-12*(Math.exp(V/0.02585)-1)},
+  bulb:{rng:[-12,12],Imax:0.6,I:V=>{const t=bulbT(V);return V/(BULB.R0*(1+BULB.al*(t-20)));}}};
+function ivSetDev(d){IV.dev=d;const s=$('#i_V'),g=DEV[d].rng;s.min=g[0];s.max=g[1];s.step=d==='bulb'?0.1:0.01;setSlider('i_V',d==='bulb'?6:d==='diode'?0.65:0.5);
+  $('#i_note').innerHTML=d==='res'?'A metal-film resistor at constant temperature: ohmic.':d==='diode'?'A p–n junction: current flows easily one way only. Not ohmic, and V/I changes enormously.':'Tungsten filament: the more power it takes, the hotter it gets, and ρ(T) rises. Model: R = R₀[1 + α(T − 20 °C)], heat lost mainly by radiation (∝ T⁴).';}
+function ivRead(){const d=DEV[IV.dev],I=d.I(IV.V),h=1e-4*(d.rng[1]-d.rng[0]),s=(d.I(IV.V+h)-d.I(IV.V-h))/(2*h);
+  let x=`V = ${IV.V.toFixed(2)} V, I = <b>${sci(I,'A',3)}</b><br>V/I = <b>${Math.abs(I)<1e-9?'∞ (no current)':sci(IV.V/I,'Ω',3)}</b><br>slope dI/dV = ${sci(s,'A/V',3)}`;
+  if(IV.dev==='bulb')x+=`<br>filament temperature ≈ ${Math.round(bulbT(IV.V))} °C<br>power ${sci(IV.V*I,'W',3)}`;$('#i_read').innerHTML=x;}
+T.iv={enter(){hint('');},step(dt){if(IV.sweep){const g=DEV[IV.dev].rng;let v=IV.V+IV.dir*dt*(g[1]-g[0])/5;if(v>g[1]){v=g[1];IV.dir=-1;}if(v<g[0]){v=g[0];IV.dir=1;}setSlider('i_V',Math.round(v/(+$('#i_V').step))*(+$('#i_V').step));IV.V=v;}},
+ draw(){const c=ctx;c.clearRect(0,0,W,H);const d=DEV[IV.dev],g=d.rng;const pw=Math.min(W-150,820),ph=Math.min(H-150,560),cx=70+pw/2,cy=40+ph/2;
+  const X=v=>cx+v/g[1]*pw/2,Y=i=>cy-Math.max(-1.15,Math.min(1.15,i/d.Imax))*ph/2;
+  c.save();c.strokeStyle='#e3e7ef';c.lineWidth=1;for(let k=-4;k<=4;k++){c.beginPath();c.moveTo(X(g[1]*k/4),cy-ph/2);c.lineTo(X(g[1]*k/4),cy+ph/2);c.stroke();c.beginPath();c.moveTo(cx-pw/2,cy-ph/2*k/4);c.lineTo(cx+pw/2,cy-ph/2*k/4);c.stroke();}
+  c.strokeStyle='#888';c.lineWidth=1.4;c.beginPath();c.moveTo(cx-pw/2,cy);c.lineTo(cx+pw/2,cy);c.moveTo(cx,cy-ph/2);c.lineTo(cx,cy+ph/2);c.stroke();c.restore();
+  for(let k=-4;k<=4;k+=2){label(c,(g[1]*k/4).toString(),X(g[1]*k/4),cy+ph/2+18,'#5f6675',12,'center');label(c,(d.Imax*k/4).toFixed(2),cx-pw/2-6,cy-ph/2*k/4+4,'#5f6675',12,'right');}
+  label(c,'V (V)',cx+pw/2,cy+ph/2+36,'#5f6675',13,'right');label(c,'I (A)',cx-pw/2,cy-ph/2-10,'#5f6675',13,'left');
+  const curve=(dev,col,w,dash)=>{const dd=DEV[dev];c.save();c.beginPath();c.rect(cx-pw/2,cy-ph/2,pw,ph);c.clip();c.strokeStyle=col;c.lineWidth=w;if(dash)c.setLineDash(dash);c.beginPath();
+    for(let i=0;i<=300;i++){const v=g[0]+(g[1]-g[0])*i/300,vv=dev===IV.dev?v:v/g[1]*dd.rng[1],ii=dd.I(vv)/dd.Imax*d.Imax;i?c.lineTo(X(v),Y(ii)):c.moveTo(X(v),Y(ii));}c.stroke();c.restore();};
+  if(IV.ghost){const cols={res:'#c62828',diode:'#1565c0',bulb:'#ef6c00'};for(const k in DEV)if(k!==IV.dev)curve(k,cols[k]+'88',2,[6,5]);label(c,'dashed: the other devices, rescaled to these axes',cx-pw/2,cy+ph/2+60,'#5f6675',13);}
+  curve(IV.dev,{res:'#c62828',diode:'#1565c0',bulb:'#ef6c00'}[IV.dev],3);
+  const I=d.I(IV.V),px=X(IV.V),py=Y(I);c.save();c.setLineDash([4,4]);c.strokeStyle='#2e7d32';c.lineWidth=1.8;c.beginPath();c.moveTo(cx,cy);c.lineTo(px,py);c.stroke();c.restore();
+  c.beginPath();c.arc(px,py,7,0,7);c.fillStyle='#2e7d32';c.fill();label(c,'chord slope = I/V = 1/(V/I)',px+12,py-10,'#2e7d32',13);
+  if(IV.dev==='bulb'){const t=bulbT(IV.V),f=Math.min(1,(t-20)/2400),bx=cx+pw/2+20,by=cy-ph/2+40;if(bx+50<W){c.beginPath();c.arc(bx+30,by,26,0,7);c.fillStyle=`rgba(255,${200+40*f},${80+100*f},${0.08+0.9*f})`;c.fill();c.strokeStyle='#999';c.stroke();
+    c.strokeStyle=`rgb(${120+135*f},${60+150*f},${40*f})`;c.lineWidth=2.5;c.beginPath();c.moveTo(bx+16,by+8);for(let k=0;k<6;k++)c.lineTo(bx+18+k*4.5,by+(k%2?-6:6));c.stroke();label(c,Math.round(t)+' °C',bx+30,by+46,'#5f6675',12,'center');}}
+ }};
+
+/* ================= ④ emf & power ================= */
+const EM={eps:12,r:2,R:4,open:false,ph:0};
+function emCalc(){const R=EM.open?Infinity:EM.R,I=EM.open?0:(EM.R+EM.r>0?EM.eps/(EM.R+EM.r):Infinity);const Vt=EM.eps-I*EM.r;return {I,Vt,Pc:EM.eps*I,Pl:I*I*(EM.open?0:EM.R),Pi:I*I*EM.r,eta:EM.open?1:EM.R/(EM.R+EM.r)};}
+function emRead(){const k=emCalc();if(!isFinite(k.I)){$('#e_read').innerHTML='<span class="warn">R = r = 0: an ideal source shorted by an ideal wire has no finite current. Raise r or R.</span>';return;}
+  $('#e_read').innerHTML=`I = ε/(R + r) = <b>${sci(k.I,'A',3)}</b><br>terminal voltage V<sub>ab</sub> = ε − Ir = <b>${sci(k.Vt,'V',3)}</b><br>`+
+  `<table class="comp"><tr><th>power</th><th>value</th></tr><tr><td>chemical, Iε</td><td>${sci(k.Pc,'W',3)}</td></tr><tr><td>to load, I²R</td><td>${sci(k.Pl,'W',3)}</td></tr><tr><td>lost inside, I²r</td><td>${sci(k.Pi,'W',3)}</td></tr></table>`+
+  `efficiency η = R/(R + r) = <b>${(k.eta*100).toFixed(1)}%</b><br>maximum possible load power ε²/(4r) = ${EM.r>0?sci(EM.eps**2/(4*EM.r),'W',3):'∞ (r = 0)'}`;}
+T.emf={enter(){hint('');},step(dt){const k=emCalc();if(isFinite(k.I))EM.ph+=dt*Math.min(400,k.I*25);},
+ draw(){const c=ctx;c.clearRect(0,0,W,H);const k=emCalc();const half=W*0.5;
+  // circuit (top-left)
+  const L=100,Rt=half-30,Tp=60,Bt=Math.min(H*0.45,260);const pts=[[L,Bt],[L,Tp],[Rt,Tp],[Rt,Bt]];
+  c.save();rr(c,L-28,(Tp+Bt)/2-85,56,170,10);c.fillStyle='#eef2fb';c.fill();c.strokeStyle='#9aa6c4';c.setLineDash([5,4]);c.stroke();c.restore();
+  
+  wire(c,pts,!EM.open);if(EM.open){c.save();c.strokeStyle='#333';c.lineWidth=2;c.beginPath();c.moveTo(Rt,Bt);c.lineTo(L,Bt);c.stroke();c.fillStyle='#fff';c.fillRect((L+Rt)/2-20,Bt-4,40,8);c.restore();label(c,'open',(L+Rt)/2,Bt+22,'#c62828',13,'center',true);}
+  if(isFinite(k.I)&&k.I>0)dots(c,mkPath(pts),EM.ph);
+  const ym=(Tp+Bt)/2;batt(c,L,ym+30,0,1,true);zig(c,L,ym-55,L,ym-15,'#7b1fa2',4,6);
+  label(c,'ε',L-16,ym+36,'#1f2430',16,'right',true);label(c,'r',L-14,ym-30,'#7b1fa2',16,'right',true);
+  c.save();c.fillStyle='#fff';c.fillRect(Rt-12,ym-40,24,80);c.restore();zig(c,Rt,ym-40,Rt,ym+40,'#c2185b',6,8);label(c,'R',Rt+14,ym+5,'#c2185b',16,'left',true);
+  const pa=[L,Tp+12],pb=[L,Bt-12];c.fillStyle='#1f2430';[[L,Tp+8,'a (+)'],[L,Bt-8,'b (−)']].forEach(([x,y,t])=>{c.beginPath();c.arc(x,y,4,0,7);c.fill();label(c,t,x+8,y+(t[0]==='a'?16:-6),'#1f2430',13);});
+  if(isFinite(k.I)&&k.I>0)arrow(c,(L+Rt)/2-20,Tp-14,(L+Rt)/2+20,Tp-14,'#ef6c00',2.5);
+  // potential walk (bottom-left): b -> eps -> r -> a -> R -> b
+  const gx0=60,gy0=H-50,gw=half-90,gh=Math.min(H-Bt-130,220);axes(c,gx0,gy0,gw,gh,'','V');label(c,'position around the loop: b → a inside the battery, then a → b through R',gx0,gy0+34,'#5f6675',12);
+  const vmax=Math.max(EM.eps,1)*1.15,Yv=v=>gy0-v/vmax*gh;const xs=[0,0.18,0.28,0.4,0.52,0.6,0.8,0.92,1].map(t=>gx0+t*gw);
+  if(isFinite(k.I)){const Vr=k.I*EM.r,Va=EM.eps-Vr;const P=[[xs[0],0],[xs[1],0],[xs[2],EM.eps],[xs[3],EM.eps],[xs[4],Va],[xs[5],Va],[xs[6],EM.open?Va:0],[xs[8],EM.open?Va:0]];
+    c.save();c.strokeStyle='#ef6c00';c.lineWidth=3;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],Yv(p[1])):c.moveTo(p[0],Yv(p[1])));c.stroke();c.restore();
+    label(c,'ε',(xs[1]+xs[2])/2-14,Yv(EM.eps/2),'#1f2430',14,'right',true);if(Vr>0.01)label(c,'−Ir',(xs[3]+xs[4])/2+4,Yv(EM.eps)-8,'#7b1fa2',13,'left',true);
+    if(!EM.open)label(c,'−IR',(xs[5]+xs[6])/2+8,Yv(Va/2),'#c2185b',13,'left',true);
+    [['b',xs[0]],['a',xs[5]],['b',xs[8]]].forEach(([t,x])=>label(c,t,x,gy0+16,'#5f6675',13,'center'));
+    c.save();c.setLineDash([3,4]);c.strokeStyle='#999';c.beginPath();c.moveTo(gx0,Yv(EM.eps));c.lineTo(gx0+gw,Yv(EM.eps));c.stroke();c.restore();label(c,'V_ab = '+k.Vt.toFixed(2)+' V',xs[5]+4,Yv(Va)-8,'#1a3a8f',13,'left',true);}
+  // P_load(R) curve (top-right)
+  const px0=half+50,pw=W-half-80,py0=Math.min(H*0.52,330),ph=py0-70,Rmax=30;axes(c,px0,py0,pw,ph,'','P');label(c,'load R (Ω)',px0+pw,py0+32,'#5f6675',13,'right');
+  const Pm=EM.r>0?EM.eps**2/(4*EM.r):EM.eps**2/0.4;const Pmax=Math.max(Pm,EM.eps**2/Math.max(EM.r+0.5,0.5)*0.3)*1.15;const XR=R=>px0+R/Rmax*pw,YP=p=>py0-Math.min(p/Pmax,1.08)*ph;
+  c.save();c.beginPath();c.rect(px0,py0-ph-10,pw,ph+10);c.clip();
+  c.strokeStyle='#c2185b';c.lineWidth=2.5;c.beginPath();for(let i=0;i<=300;i++){const R=Rmax*i/300,p=EM.eps**2*R/(R+EM.r)**2;i?c.lineTo(XR(R),YP(p)):c.moveTo(XR(R),YP(p));}c.stroke();
+  c.strokeStyle='#7b1fa2';c.setLineDash([5,4]);c.lineWidth=2;c.beginPath();for(let i=0;i<=300;i++){const R=Rmax*i/300,p=EM.eps**2*EM.r/(R+EM.r)**2;i?c.lineTo(XR(R),YP(p)):c.moveTo(XR(R),YP(p));}c.stroke();
+  c.setLineDash([2,4]);c.strokeStyle='#2e7d32';c.beginPath();for(let i=0;i<=300;i++){const R=Rmax*i/300,e=(R+EM.r>0?R/(R+EM.r):0);i?c.lineTo(XR(R),py0-e*ph):c.moveTo(XR(R),py0-e*ph);}c.stroke();c.restore();
+  for(const t of [0,10,20,30])label(c,String(t),XR(t),py0+16,'#5f6675',12,'center');
+  if(EM.r>0)label(c,'ε²/(4r) = '+sci(Pm,'W',3),XR(Math.min(EM.r,Rmax))+8,YP(Pm)-8,'#c2185b',13,'left',true);
+  if(EM.r>0&&EM.r<=Rmax){c.save();c.setLineDash([4,4]);c.strokeStyle='#999';c.beginPath();c.moveTo(XR(EM.r),py0);c.lineTo(XR(EM.r),YP(Pm));c.stroke();c.restore();label(c,'R = r',XR(EM.r),py0+32,'#5f6675',12,'center');}
+  if(!EM.open&&isFinite(k.I)){c.beginPath();c.arc(XR(Math.min(EM.R,Rmax)),YP(k.Pl),6,0,7);c.fillStyle='#c2185b';c.fill();}
+  label(c,'— P to load, I²R',px0+pw-4,py0-ph-24,'#c2185b',13,'right',true);label(c,'- - P lost inside, I²r',px0+pw-4,py0-ph-8,'#7b1fa2',13,'right');label(c,'··· efficiency (0 to 100%)',px0+pw-4,py0-ph+8,'#2e7d32',13,'right');
+  // stacked power bar (bottom-right)
+  if(isFinite(k.I)){const bx=half+50,bw=W-half-100,by=H-110,bh=34,Pc=k.Pc||1e-12;label(c,'P_chem = Iε = '+sci(k.Pc,'W',3),bx,by-12,'#1f2430',14,'left',true);
+    const f=k.Pc>0?k.Pl/k.Pc:0;c.fillStyle='#f8bbd0';c.fillRect(bx,by,bw*f,bh);c.fillStyle='#d1c4e9';c.fillRect(bx+bw*f,by,bw*(1-f),bh);c.strokeStyle='#888';c.strokeRect(bx,by,bw,bh);
+    if(k.Pc>0){if(f>0.12)label(c,'load '+(f*100).toFixed(0)+'%',bx+6,by+22,'#880e4f',13);if(f<0.88)label(c,'inside '+((1-f)*100).toFixed(0)+'%',bx+bw-6,by+22,'#4527a0',13,'right');}else label(c,'no current, no power',bx+6,by+22,'#5f6675',13);}
+ }};
+
+/* ================= ⑤ two batteries ================= */
+const TB={e1:12,r1:2,e2:4,r2:4,Ra:3,Rb:7,opp:true,ph:0};
+function tbCalc(){const Rt=TB.r1+TB.r2+TB.Ra+TB.Rb,s=TB.opp?-1:1;const I=(TB.e1+s*TB.e2)/Rt;// + = ccw
+  const V1=TB.e1-I*TB.r1,V2=TB.opp?TB.e2+I*TB.r2:TB.e2-I*TB.r2;return {Rt,I,V1,V2,s};}
+function tbRead(){const k=tbCalc(),dir=Math.abs(k.I)<1e-9?'no current':k.I>0?'counterclockwise':'clockwise';
+  const P1=TB.e1*k.I,P2=(TB.opp?-1:1)*TB.e2*k.I;
+  $('#t_read').innerHTML=`loop (ccw): ${TB.e1} ${TB.opp?'−':'+'} ${TB.e2} − ${k.Rt}·I = 0<br>I = <b>${Math.abs(k.I).toFixed(3)} A, ${dir}</b><br>terminal voltage, top battery: <b>${k.V1.toFixed(2)} V</b><br>terminal voltage, bottom battery: <b>${k.V2.toFixed(2)} V</b><br>`+
+   `<table class="comp"><tr><th>energy per second</th><th>value</th></tr><tr><td>top battery ${P1>=0?'supplies':'absorbs'} ε₁I</td><td>${Math.abs(P1).toFixed(2)} W</td></tr><tr><td>bottom battery ${P2>=0?'supplies':'absorbs'} ε₂I</td><td>${Math.abs(P2).toFixed(2)} W</td></tr><tr><td>all resistors, I²R<sub>tot</sub></td><td>${(k.I*k.I*k.Rt).toFixed(2)} W</td></tr></table>`;}
+T.twobat={enter(){hint('');},step(dt){TB.ph+=dt*tbCalc().I*60;},
+ draw(){const c=ctx;c.clearRect(0,0,W,H);const k=tbCalc();const L=90,Rr=W-110,Tp=70,Bt=Math.min(H*0.5,330),xm=(L+Rr)/2,ym=(Tp+Bt)/2;
+  const pts=[[Rr,Tp],[L,Tp],[L,Bt],[Rr,Bt]];// ccw order: b(top right) -> left along top -> down -> right along bottom -> up
+  wire(c,pts);if(Math.abs(k.I)>1e-6)dots(c,mkPath(pts),TB.ph);
+  // top: r1 at left-center, battery at right-center (plus on the left)
+  c.fillStyle='#fff';c.fillRect(xm-80,Tp-12,70,24);zig(c,xm-80,Tp,xm-20,Tp,'#c2185b',4,7);batt(c,xm+40,Tp,1,0,true);
+  label(c,TB.r1+' Ω',xm-50,Tp-18,'#c2185b',14,'center',true);label(c,TB.e1+' V',xm+40,Tp-26,'#1f2430',14,'center',true);
+  c.fillRect(xm-80,Bt-12,70,24);zig(c,xm-80,Bt,xm-20,Bt,'#c2185b',4,7);batt(c,xm+40,Bt,1,0,TB.opp);
+  label(c,TB.r2+' Ω',xm-50,Bt+28,'#c2185b',14,'center',true);label(c,TB.e2+' V',xm+40,Bt+34,'#1f2430',14,'center',true);
+  c.fillRect(L-12,ym-40,24,80);zig(c,L,ym-40,L,ym+40,'#c2185b',6,8);label(c,TB.Ra+' Ω',L-16,ym+5,'#c2185b',14,'right',true);
+  c.fillRect(Rr-12,ym-40,24,80);zig(c,Rr,ym-40,Rr,ym+40,'#c2185b',6,8);label(c,TB.Rb+' Ω',Rr+16,ym+5,'#c2185b',14,'left',true);
+  label(c,'b',Rr+8,Tp-8,'#1f2430',14,'left',true);label(c,'a',L-8,Bt+16,'#1f2430',14,'right',true);
+  label(c,'live',xm+70,Tp-30,'#5f6675',12);label(c,TB.opp?'dead':'',xm+70,Bt+40,'#5f6675',12);
+  if(Math.abs(k.I)>1e-6){const ccw=k.I>0;label(c,(ccw?'↺ ':'↻ ')+'I = '+Math.abs(k.I).toFixed(2)+' A',xm,ym+6,'#ef6c00',17,'center',true);label(c,ccw?'counterclockwise':'clockwise',xm,ym+26,'#ef6c00',13,'center');}
+  // potential walk, ccw from b
+  const gx=70,gw=W-140,gyy=H-50,ghh=Math.max(120,H-Bt-150);
+  const I=k.I,s=TB.opp?-1:1;const steps=[[0,'b'],[TB.e1,'ε₁'],[-I*TB.r1,'r₁'],[-I*TB.Ra,TB.Ra+'Ω'],[0,'a'],[-I*TB.r2,'r₂'],[s*TB.e2,'ε₂'],[-I*TB.Rb,TB.Rb+'Ω']];
+  let v=0,vals=[0];for(const st of steps.slice(1)){v+=st[0];vals.push(v);}vals.push(v);const lo=Math.min(...vals,0),hi=Math.max(...vals,1);
+  axes(c,gx,gyy,gw,ghh,'','V − V_b');label(c,'potential going counterclockwise from b',gx,gyy+36,'#5f6675',12);const Yv=x=>gyy-8-(x-lo)/(hi-lo)*(ghh-24);const n=steps.length;
+  c.save();c.strokeStyle='#ef6c00';c.lineWidth=3;c.beginPath();v=0;c.moveTo(gx,Yv(0));
+  steps.forEach((st,i)=>{const xa=gx+gw*(i+0.25)/n,xb=gx+gw*(i+0.75)/n;c.lineTo(xa,Yv(v));v+=st[0];c.lineTo(xb,Yv(v));});c.lineTo(gx+gw,Yv(v));c.stroke();c.restore();
+  steps.forEach((st,i)=>{if(i===0||i===4)return;const dv=st[0];label(c,st[1]+' '+(dv>=0?'+':'−')+Math.abs(dv).toFixed(2)+' V',gx+gw*(i+0.5)/n,gyy+16,'#5f6675',12,'center');});
+  label(c,'a',gx+gw*4.5/n,gyy+16,'#1f2430',13,'center',true);label(c,'back at b: total change '+(Math.abs(v)<1e-9?0:v).toFixed(2)+' V',gx+gw,gyy-ghh-4,'#1a3a8f',13,'right',true);
+ }};
+
+/* ---------- wiring ---------- */
+modeButtons('#d_sign',m=>{D.sgn=m==='e'?-1:1;D.vxAvg=0;D.Iavg=0;});
+slider('d_E',v=>{D.E=v;},v=>v===0?'0 (off)':v+' units');slider('d_tau',v=>{D.tau=v;},v=>v.toFixed(2)+' s (model)');slider('d_vth',v=>{D.vth=v;},v=>v+' u/s');
+$('#d_follow').onclick=e=>{D.follow=!D.follow;e.target.classList.toggle('on',D.follow);D.trail=[];};$('#d_reset').onclick=dReset;
+modeButtons('#d_mat',m=>{D.mat=m;dRealRead();});
+slider('d_I',v=>{D.I=10**v;dRealRead();},v=>{const I=10**v;return I<1?(I*1e3).toPrecision(3)+' mA':I.toPrecision(3)+' A';});slider('d_r',v=>{D.r=v;dRealRead();},v=>v.toFixed(2));
+$('#d_ex').onclick=()=>{$$('#d_mat button').forEach(b=>b.classList.toggle('on',b.dataset.m==='cu'));D.mat='cu';setSlider('d_I',Math.log10(0.017));setSlider('d_r',0.9);};
+modeButtons('#r_shape',m=>{R.shape=m;$('#r_wire').style.display=m==='wire'?'':'none';$('#r_cone').style.display=m==='cone'?'':'none';$('#r_try1').style.display=m==='wire'?'':'none';$('#r_try2').style.display=m==='cone'?'':'none';rRead();});
+modeButtons('#r_mat',m=>{R.mat=m;rRead();});
+slider('r_L',v=>{R.L=v;rRead();},v=>v.toFixed(1));slider('r_D',v=>{R.D=v;rRead();},v=>v.toFixed(2));slider('r_T',v=>{R.T=v;rRead();});slider('r_V',v=>{R.V=v;rRead();},v=>v.toFixed(1));
+slider('r_cL',v=>{R.cL=v;rRead();},v=>v.toFixed(1));slider('r_r1',v=>{R.r1=v;rRead();},v=>v.toFixed(2));slider('r_r2',v=>{R.r2=v;rRead();},v=>v.toFixed(1));
+$('#r_pin').onclick=()=>{const r=rCalc();R.pin={R:r.R,I:r.I,J:r.J,E:r.E,P:r.P};rRead();};$('#r_unpin').onclick=()=>{R.pin=null;rRead();};
+$('#r_ex').onclick=()=>{$$('#r_mat button').forEach(b=>b.classList.toggle('on',b.dataset.m==='w'));R.mat='w';setSlider('r_cL',2);setSlider('r_r1',0.37);setSlider('r_r2',1.2);};
+modeButtons('#i_dev',m=>ivSetDev(m));slider('i_V',v=>{IV.V=v;ivRead();},v=>(+v).toFixed(2));
+$('#i_sweep').onclick=e=>{IV.sweep=!IV.sweep;e.target.classList.toggle('on',IV.sweep);e.target.textContent=IV.sweep?'⏸ stop':'▶ sweep V';};
+$('#i_ghost').onclick=e=>{IV.ghost=!IV.ghost;e.target.classList.toggle('on',IV.ghost);};
+slider('e_eps',v=>{EM.eps=v;emRead();},v=>v.toFixed(1));slider('e_r',v=>{EM.r=v;emRead();},v=>v.toFixed(1));slider('e_R',v=>{EM.R=v;EM.open=false;$('#e_open').classList.remove('on');emRead();},v=>v.toFixed(1));
+$('#e_match').onclick=()=>setSlider('e_R',EM.r);$('#e_short').onclick=()=>setSlider('e_R',0);
+$('#e_open').onclick=e=>{EM.open=!EM.open;e.target.classList.toggle('on',EM.open);emRead();};
+modeButtons('#t_or',m=>{TB.opp=m==='opp';tbRead();});
+['e1','r1','e2','r2'].forEach(n=>slider('t_'+n,v=>{TB[n]=v;tbRead();},v=>(+v).toFixed(1)));
+$('#t_ex').onclick=()=>{$$('#t_or button').forEach(b=>b.classList.toggle('on',b.dataset.m==='opp'));TB.opp=true;setSlider('t_e1',12);setSlider('t_r1',2);setSlider('t_e2',4);setSlider('t_r2',4);};
+ivSetDev('res');dRealRead();rRead();emRead();tbRead();
+resize();
+setupTabs(['drift','resist','iv','emf','twobat'],n=>{tab=n;T[n].enter();});
+let last=performance.now();(function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;T[tab].step(dt);T[tab].draw();requestAnimationFrame(loop);})(last);
+</script>
+</body></html>
